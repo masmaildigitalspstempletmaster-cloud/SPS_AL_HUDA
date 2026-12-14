@@ -1,82 +1,76 @@
-
 (() => {
   "use strict";
 
   const cfg = window.SUPABASE_CONFIG;
   if (!window.supabase || !cfg || !window.SPS_CORE?.db) {
-  document.body.classList.remove("sps-auth-booting");
-  console.error("Supabase SDK/config tidak tersedia.");
-  return;
-}
-const db = window.SPS_CORE.db;
-  const $ = (selector, root = document) =>
-    root.querySelector(selector);
+    document.body.classList.remove("sps-auth-booting");
+    console.error("Supabase SDK/config tidak tersedia.");
+    return;
+  }
 
+  const db = window.SPS_CORE.db;
+  const $ = (selector, root = document) => root.querySelector(selector);
   const LAST_PAGE_KEY = "sps_last_page";
-  function finishBoot() {
-  document.body.classList.remove("sps-auth-booting");
-}
   let member = null;
   let institution = null;
   let busy = false;
+  let recoveryMode = false;
 
   const roleNames = {
     admin: "Admin",
     pimpinan: "Pimpinan / Pengawas",
-    petugas: "Petugas Pembayaran"
+    petugas: "Petugas Pembayaran",
   };
 
+  const allowedPages = {
+    admin: [
+      "dashboard",
+      "students",
+      "staff",
+      "paymentTypes",
+      "bills",
+      "transactions",
+      "paymentHistory",
+      "finance",
+      "reports",
+      "settings",
+      "audit",
+    ],
+    pimpinan: [
+      "dashboard",
+      "students",
+      "staff",
+      "bills",
+      "transactions",
+      "paymentHistory",
+      "finance",
+      "reports",
+      "audit",
+    ],
+    petugas: [
+      "dashboard",
+      "students",
+      "transactions",
+      "paymentEntry",
+      "paymentHistory",
+    ],
+  };
 
-const allowedPages = {
-  admin: [
-    "dashboard",
-    "students",
-    "staff",
-    "paymentTypes",
-    "bills",
-    "transactions",
-    "paymentHistory",
-    "finance",
-    "reports",
-    "settings",
-    "audit"
-  ],
-
-  pimpinan: [
-    "dashboard",
-    "students",
-    "staff",
-    "bills",
-    "transactions",
-    "paymentHistory",
-    "finance",
-    "reports",
-    "audit"
-  ],
-
-  petugas: [
-    "dashboard",
-    "students",
-    "transactions",
-    "paymentEntry",
-    "paymentHistory"
-  ]
-};
-
+  function finishBoot() {
+    document.body.classList.remove("sps-auth-booting");
+  }
 
   function status(message, type = "info") {
     let el = $("#authStatus");
-
     if (!el) {
       el = document.createElement("div");
       el.id = "authStatus";
       el.className = "auth-status";
       el.setAttribute("role", "status");
       el.setAttribute("aria-live", "polite");
-
-      $("#loginForm")?.insertAdjacentElement("afterend", el);
+      const anchor = $("#loginForm") || $("#loginScreen .login-form-wrap");
+      anchor?.insertAdjacentElement("afterend", el);
     }
-
     el.textContent = message;
     el.dataset.type = type;
     el.classList.add("is-visible");
@@ -84,381 +78,514 @@ const allowedPages = {
 
   function clearStatus() {
     const el = $("#authStatus");
-
     if (el) {
       el.textContent = "";
       el.classList.remove("is-visible");
     }
   }
 
+  function setBusy(value, button = $('#loginForm button[type="submit"]')) {
+    busy = value;
+    if (!button) return;
+    if (button.dataset.original === undefined)
+      button.dataset.original = button.innerHTML;
+    button.disabled = value;
+    button.innerHTML = value
+      ? 'Memproses <span class="auth-spinner"></span>'
+      : button.dataset.original;
+  }
+
+  function injectRecoveryStyles() {
+    if ($("#spsRecoveryStyles")) return;
+    const style = document.createElement("style");
+    style.id = "spsRecoveryStyles";
+    style.textContent = ` .sps-recovery-links{display:flex;align-items:center;justify-content:center;gap:10px;margin:15px 0 4px;font-size:12px;color:#82909d} .sps-recovery-links button,.sps-recovery-back{border:0;background:transparent;padding:4px 0;color:#1766a8;font:inherit;font-weight:700;cursor:pointer} .sps-recovery-links button:hover,.sps-recovery-back:hover{text-decoration:underline} .sps-recovery-panel{margin-top:14px;padding:18px;border:1px solid #dce5eb;border-radius:14px;background:#fff;box-shadow:0 8px 28px rgba(16,36,58,.07)} .sps-recovery-panel[hidden],.sps-recovery-panel form[hidden],.sps-recovery-result[hidden]{display:none!important} .sps-recovery-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px} .sps-recovery-head h3{margin:0;font-size:16px;color:#172f46} .sps-recovery-close{border:0;background:transparent;color:#64748b;font-size:24px;cursor:pointer} .sps-recovery-panel p{font-size:12px;line-height:1.65;color:#64748b;margin:8px 0 13px} .sps-recovery-panel label{display:block;margin:10px 0 6px;font-size:12px;font-weight:700;color:#34485a} .sps-recovery-panel input{width:100%;box-sizing:border-box;margin-bottom:10px} .sps-recovery-panel .btn{margin-top:8px} .sps-recovery-back{display:block;margin:12px auto 0} .sps-recovery-result{margin-top:12px;padding:12px;border-radius:10px;background:#eef6ff;color:#24527a;font-size:12px;line-height:1.6;overflow-wrap:anywhere} .sps-recovery-result[data-type="error"]{background:#fff0f0;color:#a63c45} .sps-recovery-result[data-type="success"]{background:#e8f4f0;color:#176553} .sps-recovered-username{display:block;margin-top:8px;padding:10px;border-radius:8px;background:#fff;color:#173d5b;font-size:17px;letter-spacing:.4px;text-align:center} .sps-login-muted{opacity:.45;pointer-events:none} `;
+    document.head.append(style);
+  }
+
+  function ensureRecoveryUI() {
+    const form = $("#loginForm");
+    if (!form || $("#spsRecoveryLinks")) return;
+
+    const links = document.createElement("div");
+    links.id = "spsRecoveryLinks";
+    links.className = "sps-recovery-links";
+    links.innerHTML = ` <button type="button" data-recovery-open="username">Lupa username?</button> <span aria-hidden="true">·</span> <button type="button" data-recovery-open="password">Lupa password?</button> `;
+    form.insertAdjacentElement("afterend", links);
+
+    const panel = document.createElement("section");
+    panel.id = "spsRecoveryPanel";
+    panel.className = "sps-recovery-panel";
+    panel.hidden = true;
+    panel.setAttribute("aria-live", "polite");
+    panel.innerHTML = ` <div class="sps-recovery-head"> <h3 id="spsRecoveryTitle">Pemulihan akun</h3> <button type="button" class="sps-recovery-close" data-recovery-close aria-label="Tutup">×</button> </div> <form id="spsForgotUsernameForm" hidden> <p>Masukkan email yang terdaftar pada akun SPS. Kami akan mengirim kode verifikasi ke email tersebut.</p> <label for="spsRecoveryEmail">Email terdaftar</label> <input id="spsRecoveryEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="nama@email.com"> <button class="btn btn-primary btn-block" type="submit">Kirim kode verifikasi</button> </form> <form id="spsVerifyUsernameForm" hidden> <p>Masukkan kode verifikasi yang dikirim ke email. Setelah berhasil, username akun akan ditampilkan.</p> <label for="spsRecoveryOtp">Kode verifikasi email</label> <input id="spsRecoveryOtp" name="token" inputmode="numeric" autocomplete="one-time-code" required minlength="6" maxlength="8" placeholder="Kode dari email"> <button class="btn btn-primary btn-block" type="submit">Verifikasi dan lihat username</button> </form> <form id="spsForgotPasswordForm" hidden> <p>Masukkan email yang terdaftar. Tautan untuk membuat password baru akan dikirim ke email tersebut.</p> <label for="spsPasswordEmail">Email terdaftar</label> <input id="spsPasswordEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="nama@email.com"> <button class="btn btn-primary btn-block" type="submit">Kirim tautan reset password</button> </form> <form id="spsNewPasswordForm" hidden> <p>Buat password baru untuk akun SPS Anda.</p> <label for="spsNewPassword">Password baru</label> <input id="spsNewPassword" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Minimal 8 karakter"> <label for="spsConfirmPassword">Ulangi password baru</label> <input id="spsConfirmPassword" name="confirm_password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Ulangi password baru"> <button class="btn btn-primary btn-block" type="submit">Simpan password baru</button> </form> <div id="spsRecoveryResult" class="sps-recovery-result" hidden></div> <button type="button" class="sps-recovery-back" data-recovery-close>Kembali ke login</button> `;
+    links.insertAdjacentElement("afterend", panel);
+  }
+
+  function showRecoveryPanel(mode) {
+    ensureRecoveryUI();
+    const panel = $("#spsRecoveryPanel");
+    if (!panel) return;
+    panel.hidden = false;
+    $("#loginForm")?.classList.add("sps-login-muted");
+    $("#spsRecoveryLinks")?.classList.add("sps-login-muted");
+    [
+      "#spsForgotUsernameForm",
+      "#spsVerifyUsernameForm",
+      "#spsForgotPasswordForm",
+      "#spsNewPasswordForm",
+      "#spsRecoveryResult",
+    ].forEach((selector) => {
+      const el = $(selector);
+      if (el) el.hidden = true;
+    });
+    clearRecoveryResult();
+
+    if (mode === "username") {
+      $("#spsRecoveryTitle").textContent = "Lupa username";
+      $("#spsForgotUsernameForm").hidden = false;
+    } else if (mode === "password") {
+      $("#spsRecoveryTitle").textContent = "Lupa password";
+      $("#spsForgotPasswordForm").hidden = false;
+    } else if (mode === "verify-username") {
+      $("#spsRecoveryTitle").textContent = "Verifikasi email";
+      $("#spsVerifyUsernameForm").hidden = false;
+    } else if (mode === "new-password") {
+      $("#spsRecoveryTitle").textContent = "Buat password baru";
+      $("#spsNewPasswordForm").hidden = false;
+    }
+  }
+
+  function hideRecoveryPanel() {
+    $("#spsRecoveryPanel")?.setAttribute("hidden", "");
+    $("#loginForm")?.classList.remove("sps-login-muted");
+    $("#spsRecoveryLinks")?.classList.remove("sps-login-muted");
+    clearStatus();
+  }
+
+  function clearRecoveryResult() {
+    const result = $("#spsRecoveryResult");
+    if (result) {
+      result.replaceChildren();
+      result.hidden = true;
+    }
+  }
+
+  function recoveryResult(message, type = "info") {
+    const result = $("#spsRecoveryResult");
+    if (!result) return;
+    result.textContent = message;
+    result.dataset.type = type;
+    result.hidden = false;
+  }
+
   function prepareForm() {
     const label = $('label[for="username"]');
     const input = $("#username");
-
-    if (label) label.textContent = "Email";
-
+    if (label) label.textContent = "Username";
     if (input) {
-      input.type = "email";
-      input.name = "email";
-      input.autocomplete = "email";
-      input.inputMode = "email";
-      input.placeholder = "nama@email.com";
+      input.type = "text";
+      input.name = "username";
+      input.autocomplete = "username";
+      input.inputMode = "text";
+      input.placeholder = "Masukkan username";
+      input.maxLength = 30;
+      input.removeAttribute("pattern");
     }
-
-
     const button = $('#loginForm button[type="submit"]');
+    if (button) button.dataset.original = button.innerHTML;
+    ensureRecoveryUI();
+  }
 
-    if (button) {
-      button.dataset.original = button.innerHTML;
+  function saveLastPage(page) {
+    if (!member || !allowedPages[member.role]?.includes(page)) return;
+    try {
+      sessionStorage.setItem(LAST_PAGE_KEY, page);
+    } catch (error) {
+      console.warn("Gagal menyimpan halaman terakhir:", error);
     }
   }
-
-  function setBusy(value) {
-    busy = value;
-
-    const button = $('#loginForm button[type="submit"]');
-    if (!button) return;
-
-    button.disabled = value;
-
-    button.innerHTML = value
-      ? 'Memeriksa akun <span class="auth-spinner"></span>'
-      : (
-          button.dataset.original ||
-          'Masuk <span>→</span>'
-        );
-  }
-
-function saveLastPage(page) {
-  if (!member) return;
-
-  if (!allowedPages[member.role]?.includes(page)) {
-    return;
-  }
-
-  try {
-    sessionStorage.setItem(LAST_PAGE_KEY, page);
-  } catch (error) {
-    console.warn("Gagal menyimpan halaman terakhir:", error);
-  }
-}
 
   function applyIdentity() {
     if (!member || !institution) return;
-
-    const name =
-      member.full_name ||
-      member.username ||
-      "Pengguna";
-
-    const role =
-      roleNames[member.role] ||
-      member.role;
-
-    ["#userName", "#topUserName"].forEach(selector => {
+    const name = member.full_name || member.username || "Pengguna";
+    const role = roleNames[member.role] || member.role;
+    ["#userName", "#topUserName"].forEach((selector) => {
       const el = $(selector);
       if (el) el.textContent = name;
     });
-
-    ["#userRole", "#topUserRole"].forEach(selector => {
+    ["#userRole", "#topUserRole"].forEach((selector) => {
       const el = $(selector);
       if (el) el.textContent = role;
     });
-
     const institutionName = $("#institutionName");
-
-    if (institutionName) {
-      institutionName.textContent =
-        institution.name || "Lembaga";
-    }
-
-    document.querySelectorAll(
-      ".profile-mini .avatar, .top-user .avatar"
-    ).forEach(el => {
-      el.textContent = name
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(x => x[0] || "")
-        .join("")
-        .toUpperCase();
-    });
-
+    if (institutionName)
+      institutionName.textContent = institution.name || "Lembaga";
+    document
+      .querySelectorAll(".profile-mini .avatar, .top-user .avatar")
+      .forEach((el) => {
+        el.textContent = name
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((x) => x[0] || "")
+          .join("")
+          .toUpperCase();
+      });
     const footer = $(".app-footer span:last-child");
-
-    if (footer) {
-      footer.textContent =
-        "Sesi Supabase aktif · Modul data terintegrasi";
-    }
+    if (footer)
+      footer.textContent = "Sesi Supabase aktif · Modul data terintegrasi";
   }
 
   function roleMenu() {
     if (!member) return;
-
     const allowed = allowedPages[member.role] || [];
-
-    document.querySelectorAll("#mainNav [data-page]")
-      .forEach(el => {
-        el.hidden = !allowed.includes(el.dataset.page);
-      });
+    document.querySelectorAll("#mainNav [data-page]").forEach((el) => {
+      el.hidden = !allowed.includes(el.dataset.page);
+    });
   }
-    function enterApp() {
+
+  function enterApp() {
     if (!member || !institution) {
       status("Identitas pengguna belum tersedia.", "error");
       return;
     }
-
     if (!window.SPS_APP || typeof window.SPS_APP.enter !== "function") {
       status("Pemuat aplikasi belum siap. Muat ulang halaman.", "error");
       return;
     }
-
     $("#toastRegion")?.replaceChildren();
-
-    // Membuka aplikasi setelah sesi dan keanggotaan terverifikasi.
+    $("#loginScreen")?.classList.add("hidden");
+    $("#appShell")?.classList.remove("hidden");
     window.SPS_APP.enter(member.role);
-
     applyIdentity();
     roleMenu();
-
     finishBoot();
   }
 
   async function loadMember(user) {
-    const {
-      data: membership,
-      error: membershipError
-    } = await db
+    const { data: memberships, error: membershipError } = await db
       .from("memberships")
-      .select(
-        "id,institution_id,user_id,full_name,username,role,is_active"
-      )
+      .select("id,institution_id,user_id,full_name,username,role,is_active")
       .eq("user_id", user.id)
       .eq("is_active", true)
-      .limit(2)
-      .maybeSingle();
+      .limit(2);
 
     if (membershipError) throw membershipError;
-
-    if (!membership) {
+    if (!memberships || memberships.length !== 1) {
       await db.auth.signOut();
-
       throw new Error(
-        "Keanggotaan lembaga aktif tidak ditemukan. Hubungi administrator."
+        "Keanggotaan lembaga aktif tidak ditemukan atau tidak valid. Hubungi administrator."
       );
     }
-
-    if (
-      !["admin", "pimpinan", "petugas"].includes(
-        membership.role
-      )
-    ) {
+    const membership = memberships[0];
+    if (!["admin", "pimpinan", "petugas"].includes(membership.role)) {
       await db.auth.signOut();
       throw new Error("Role akun tidak dikenali.");
     }
-
-    const {
-      data: institutionData,
-      error: institutionError
-    } = await db
+    const { data: institutionData, error: institutionError } = await db
       .from("institutions")
       .select("id,name,address")
       .eq("id", membership.institution_id)
       .single();
-
     if (institutionError) throw institutionError;
-
     member = membership;
     institution = institutionData;
   }
 
-  async function login(email, password) {
-    const { data, error } =
-      await db.auth.signInWithPassword({
-        email,
-        password
-      });
-
-    if (error) throw error;
-
-    if (!data.user) {
-      throw new Error("Data pengguna tidak ditemukan.");
+  async function login(username, password) {
+    const { data, error } = await db.functions.invoke("login-with-username", {
+      body: { username: username.trim().toLowerCase(), password },
+    });
+    if (error) {
+      let detail = error.message || "Login gagal.";
+      try {
+        const body = await error.context?.json?.();
+        if (body?.error) detail = body.error;
+      } catch (_) {}
+      throw new Error(detail);
     }
-
-    await loadMember(data.user);
-
+    if (
+      !data?.success ||
+      !data?.session?.access_token ||
+      !data?.session?.refresh_token
+    ) {
+      throw new Error("Username atau password salah, atau akun tidak aktif.");
+    }
+    const { data: sessionData, error: sessionError } = await db.auth.setSession(
+      {
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+      }
+    );
+    if (sessionError) throw sessionError;
+    if (!sessionData.user) throw new Error("Data pengguna tidak ditemukan.");
+    await loadMember(sessionData.user);
     clearStatus();
-
-    $("#loginScreen")?.classList.add("hidden");
-
     enterApp();
+  }
+
+  async function requestUsernameRecovery(form) {
+    const email = String(new FormData(form).get("email") || "")
+      .trim()
+      .toLowerCase();
+    if (!email) throw new Error("Masukkan email terdaftar.");
+    const { error } = await db.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false },
+    });
+    if (error) throw error;
+    $("#spsForgotUsernameForm").hidden = true;
+    showRecoveryPanel("verify-username");
+    recoveryResult(
+      "Jika email terdaftar pada akun SPS, kode verifikasi telah dikirim. Periksa kotak masuk dan folder spam."
+    );
+  }
+
+  async function verifyUsernameRecovery(form) {
+    const email = String($("#spsRecoveryEmail")?.value || "")
+      .trim()
+      .toLowerCase();
+    const token = String(new FormData(form).get("token") || "").trim();
+    if (!email || !token)
+      throw new Error("Masukkan email dan kode verifikasi.");
+    const { data, error } = await db.auth.verifyOtp({
+      email,
+      token,
+      type: "email",
+    });
+    if (error) throw error;
+    if (!data.user) throw new Error("Verifikasi email belum berhasil.");
+    const { data: rows, error: memberError } = await db
+      .from("memberships")
+      .select("username")
+      .eq("user_id", data.user.id)
+      .eq("is_active", true)
+      .limit(2);
+    if (memberError) throw memberError;
+    const names = (rows || []).map((row) => row.username).filter(Boolean);
+    await db.auth.signOut();
+    recoveryMode = false;
+    $("#spsVerifyUsernameForm").hidden = true;
+    const result = $("#spsRecoveryResult");
+    if (!result) return;
+    result.replaceChildren();
+    if (names.length === 1) {
+      const lead = document.createElement("p");
+      lead.textContent = "Verifikasi berhasil. Username akun Anda:";
+      const username = document.createElement("strong");
+      username.className = "sps-recovered-username";
+      username.textContent = names[0];
+      result.append(lead, username);
+    } else {
+      result.textContent =
+        "Akun aktif tidak ditemukan atau memiliki lebih dari satu keanggotaan. Silakan hubungi administrator.";
+    }
+    result.hidden = false;
+    result.dataset.type = "success";
+  }
+
+  async function requestPasswordReset(form) {
+    const email = String(new FormData(form).get("email") || "")
+      .trim()
+      .toLowerCase();
+    if (!email) throw new Error("Masukkan email terdaftar.");
+    const redirectTo = `${window.location.origin}${window.location.pathname}?sps_recovery=1`;
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo,
+    });
+    if (error) throw error;
+    recoveryResult(
+      "Jika email terdaftar pada akun SPS, tautan untuk membuat password baru telah dikirim. Periksa kotak masuk dan folder spam.",
+      "success"
+    );
+  }
+
+  async function updateRecoveredPassword(form) {
+    const values = new FormData(form);
+    const password = String(values.get("password") || "");
+    const confirmation = String(values.get("confirm_password") || "");
+    if (password.length < 8 || password.length > 72)
+      throw new Error("Password harus terdiri dari 8–72 karakter.");
+    if (password !== confirmation)
+      throw new Error("Konfirmasi password tidak sama.");
+    const { error } = await db.auth.updateUser({ password });
+    if (error) throw error;
+    await db.auth.signOut();
+    recoveryMode = false;
+    showRecoveryPanel("password");
+    $("#spsNewPasswordForm").hidden = true;
+    recoveryResult(
+      "Password berhasil diperbarui. Silakan login menggunakan username dan password baru.",
+      "success"
+    );
+    const url = new URL(window.location.href);
+    url.searchParams.delete("sps_recovery");
+    window.history.replaceState(
+      {},
+      document.title,
+      url.pathname + url.search + url.hash
+    );
+  }
+
+  async function handleRecoverySubmit(form, action) {
+    const button = $('button[type="submit"]', form);
+    setBusy(true, button);
+    try {
+      await action(form);
+    } catch (error) {
+      console.error("Pemulihan akun gagal:", error);
+      recoveryResult(
+        error.message || "Permintaan belum berhasil. Silakan coba lagi.",
+        "error"
+      );
+    } finally {
+      setBusy(false, button);
+    }
   }
 
   function closeProfileAndModals() {
     $("#modalBackdrop")?.classList.add("hidden");
-
     const modalBody = $("#modalBody");
-
-    if (modalBody) {
-      modalBody.replaceChildren();
-    }
-
-    document.querySelectorAll(".detail-sheet").forEach(el => {
-      el.remove();
-    });
+    if (modalBody) modalBody.replaceChildren();
+    document.querySelectorAll(".detail-sheet").forEach((el) => el.remove());
   }
 
-function showLoginScreen() {
-  member = null;
-  institution = null;
-
-  // Tutup seluruh tampilan yang mungkin tertinggal.
-  closeProfileAndModals();
-
-  $("#sidebar")?.classList.remove("open");
-  $(".mobile-overlay")?.classList.remove("active");
-
-  document.querySelectorAll(".detail-sheet, #staffModal").forEach(el => {
-    el.remove();
-  });
-
-  // Kembalikan tampilan aplikasi ke halaman login.
-  $("#appShell")?.classList.add("hidden");
-  $("#loginScreen")?.classList.remove("hidden");
-
-  // Bersihkan form login.
-  if ($("#username")) $("#username").value = "";
-  if ($("#password")) $("#password").value = "";
-
-  // Bersihkan status tombol dan notifikasi.
-  setBusy(false);
-  clearStatus();
-
-  $("#toastRegion")?.replaceChildren();
-
-  try {
-    sessionStorage.removeItem(LAST_PAGE_KEY);
-  } catch (_) {}
-
-  // Pastikan halaman dapat menerima interaksi kembali.
-  document.body.style.overflow = "";
-}
+  function showLoginScreen() {
+    member = null;
+    institution = null;
+    closeProfileAndModals();
+    $("#sidebar")?.classList.remove("open");
+    $(".mobile-overlay")?.classList.remove("active");
+    $("#appShell")?.classList.add("hidden");
+    $("#loginScreen")?.classList.remove("hidden");
+    if ($("#username")) $("#username").value = "";
+    if ($("#password")) $("#password").value = "";
+    setBusy(false);
+    clearStatus();
+    $("#toastRegion")?.replaceChildren();
+    try {
+      sessionStorage.removeItem(LAST_PAGE_KEY);
+    } catch (_) {}
+    document.body.style.overflow = "";
+  }
 
   async function logout() {
-    const button = document.querySelector(
-      '[data-action="logout"]'
-    );
-
+    const button = document.querySelector('[data-action="logout"]');
     if (button) button.disabled = true;
-
     try {
       const { error } = await db.auth.signOut();
-
       if (error) throw error;
-
       showLoginScreen();
-
-      status(
-        "Kamu berhasil logout dari aplikasi.",
-        "success"
-      );
-
+      status("Kamu berhasil logout dari aplikasi.", "success");
     } catch (error) {
       console.error("Logout gagal:", error);
-
       if (button) button.disabled = false;
-
-      status(
-        error.message || "Logout gagal. Silakan coba lagi.",
-        "error"
-      );
+      status(error.message || "Logout gagal. Silakan coba lagi.", "error");
     }
   }
 
-  // Simpan semua jenis navigasi, termasuk menu khusus dari modul integrasi.
-  document.addEventListener("click", event => {
-    if (!member) return;
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (!member) return;
+      const nav = event.target.closest(
+        "[data-page], [data-pay-nav], #billsNavigation, #financeNavigation, #reportsNavigation, #auditNavigation"
+      );
+      if (!nav) return;
+      let page = nav.dataset.page || "";
+      if (nav.id === "billsNavigation") page = "bills";
+      else if (nav.id === "financeNavigation") page = "finance";
+      else if (nav.id === "reportsNavigation") page = "reports";
+      else if (nav.id === "paymentEntryNavigation") page = "paymentEntry";
+      else if (nav.id === "paymentHistoryNavigation") page = "paymentHistory";
+      else if (nav.id === "auditNavigation") page = "audit";
+      if (page) saveLastPage(page);
+    },
+    true
+  );
 
-    const nav = event.target.closest(
-      "[data-page], [data-pay-nav], #billsNavigation, #financeNavigation, #reportsNavigation, #auditNavigation"
-    );
+  document.addEventListener(
+    "submit",
+    async (event) => {
+      const form = event.target;
+      if (form.id === "loginForm") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (busy) return;
+        const username = $("#username")?.value.trim().toLowerCase();
+        const password = $("#password")?.value;
+        if (!username || !password) {
+          status("Masukkan username dan password.", "error");
+          return;
+        }
+        clearStatus();
+        const button = $('button[type="submit"]', form);
+        setBusy(true, button);
+        try {
+          await login(username, password);
+        } catch (error) {
+          console.error("Login gagal:", error);
+          status(
+            "Username atau password salah, atau akun tidak aktif.",
+            "error"
+          );
+        } finally {
+          setBusy(false, button);
+        }
+        return;
+      }
 
-    if (!nav) return;
+      if (form.id === "spsForgotUsernameForm") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        await handleRecoverySubmit(form, requestUsernameRecovery);
+        return;
+      }
+      if (form.id === "spsVerifyUsernameForm") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        await handleRecoverySubmit(form, verifyUsernameRecovery);
+        return;
+      }
+      if (form.id === "spsForgotPasswordForm") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        await handleRecoverySubmit(form, requestPasswordReset);
+        return;
+      }
+      if (form.id === "spsNewPasswordForm") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        await handleRecoverySubmit(form, updateRecoveredPassword);
+        return;
+      }
+    },
+    true
+  );
 
-    let page = nav.dataset.page || "";
+  document.addEventListener(
+    "click",
+    (event) => {
+      const open = event.target.closest("[data-recovery-open]");
+      if (open) {
+        event.preventDefault();
+        showRecoveryPanel(open.dataset.recoveryOpen);
+        return;
+      }
+      if (event.target.closest("[data-recovery-close]")) {
+        event.preventDefault();
+        hideRecoveryPanel();
+        return;
+      }
+      const button = event.target.closest('[data-action="logout"]');
+      if (!button) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      logout();
+    },
+    true
+  );
 
-    if (nav.id === "billsNavigation") {
-      page = "bills";
-    } else if (nav.id === "financeNavigation") {
-      page = "finance";
-    } else if (nav.id === "reportsNavigation") {
-      page = "reports";
-    } else if (nav.id === "paymentEntryNavigation") {
-      page = "paymentEntry";
-    } else if (nav.id === "paymentHistoryNavigation") {
-      page = "paymentHistory";
-    }
-    else if (nav.id === "auditNavigation") {
-  page = "audit";
-}
-    if (page) saveLastPage(page);
-  }, true);
-
-  // Login.
-  document.addEventListener("submit", async event => {
-    if (event.target.id !== "loginForm") return;
-
-    event.preventDefault();
-    event.stopImmediatePropagation();
-
-    if (busy) return;
-
-    const email = $("#username")?.value.trim();
-    const password = $("#password")?.value;
-
-    if (!email || !password) {
-      status("Masukkan email dan password.", "error");
-      return;
-    }
-
-    clearStatus();
-    setBusy(true);
-
-    try {
-      await login(email, password);
-
-    } catch (error) {
-      console.error("Login gagal:", error);
-
-      const message =
-        error.message?.includes("Invalid login credentials")
-          ? "Email atau password salah."
-          : (
-              error.message ||
-              "Login gagal. Periksa koneksi dan akun."
-            );
-
-      status(message, "error");
-
-    } finally {
-      setBusy(false);
-    }
-  }, true);
-
-  // Logout. Menangani tombol Logout pada detail profil.
-  document.addEventListener("click", event => {
-    const button = event.target.closest(
-      '[data-action="logout"]'
-    );
-
-    if (!button) return;
-
-    event.preventDefault();
-    event.stopImmediatePropagation();
-
-    logout();
-  }, true);
-
-  // Identitas dan menu tetap sesuai role setelah halaman dirender.
   const pageObserver = new MutationObserver(() => {
     if (
       $("#appShell") &&
@@ -469,49 +596,40 @@ function showLoginScreen() {
       roleMenu();
     }
   });
+  if ($("#pageContent"))
+    pageObserver.observe($("#pageContent"), { childList: true });
 
-  if ($("#pageContent")) {
-    pageObserver.observe($("#pageContent"), {
-      childList: true
-    });
-  }
-
-  // Jika sesi berakhir atau pengguna logout dari Supabase.
   db.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_OUT" && !session) {
-      showLoginScreen();
+    if (event === "PASSWORD_RECOVERY") {
+      recoveryMode = true;
+      showRecoveryPanel("new-password");
+      finishBoot();
+      return;
     }
+    if (event === "SIGNED_OUT" && !session) showLoginScreen();
   });
 
   prepareForm();
 
-  // Pulihkan sesi login saat browser melakukan refresh.
   (async () => {
-  try {
-    const { data, error } = await db.auth.getSession();
-
-    if (error) throw error;
-
-    if (data.session?.user) {
-      await loadMember(data.session.user);
-
-      $("#loginScreen")?.classList.add("hidden");
-
-      enterApp();
-    } else {
+    try {
+      const { data, error } = await db.auth.getSession();
+      if (error) throw error;
+      if (data.session?.user) {
+        if (new URLSearchParams(window.location.search).has("sps_recovery")) {
+          showRecoveryPanel("new-password");
+          finishBoot();
+          return;
+        }
+        await loadMember(data.session.user);
+        enterApp();
+      } else {
+        finishBoot();
+      }
+    } catch (error) {
+      console.error("Pemulihan sesi:", error);
       finishBoot();
+      status(error.message || "Sesi tidak dapat dipulihkan.", "error");
     }
-
-  } catch (error) {
-    console.error("Pemulihan sesi:", error);
-
-    finishBoot();
-
-    status(
-      error.message || "Sesi tidak dapat dipulihkan.",
-      "error"
-    );
-  }
-})();
-
+  })();
 })();
