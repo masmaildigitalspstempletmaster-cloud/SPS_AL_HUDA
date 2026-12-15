@@ -468,14 +468,35 @@
         throw new Error(detail);
       }
 
+      
       if (!data?.success) {
+        if (data?.account_created && !data?.membership_created) {
+          throw new Error(
+            "PERHATIAN: Akun Auth berhasil dibuat, tetapi data keanggotaan gagal disimpan. Akun TIDAK dihapus. Jangan membuat akun baru dengan email yang sama. Hubungi pengelola untuk rekonsiliasi. ID akun: " +
+            (data.auth_user_id || "tidak tersedia")
+          );
+        }
+
         throw new Error(data?.error || "Akun belum berhasil dibuat.");
       }
 
       closeForm();
-      toast("Akun anggota berhasil dibuat. Anggota dapat login menggunakan email dan password awal.");
+
+      if (data?.audit_logged === false) {
+        toast(
+          data.warning ||
+          "Akun berhasil dibuat, tetapi riwayat aktivitas belum tercatat.",
+          "error"
+        );
+      } else {
+        toast(
+          "Akun anggota berhasil dibuat. Anggota dapat login menggunakan email dan password awal."
+        );
+      }
+
       searchTerm = "";
       await load();
+
 
     } catch (error) {
       console.error("Pembuatan anggota gagal:", error);
@@ -562,17 +583,27 @@
         throw new Error(data?.error || "Status akun gagal diperbarui.");
       }
 
-      toast(
-        data.message || (
-          nextStatus
-            ? "Akun berhasil diaktifkan kembali."
-            : "Akun berhasil dinonaktifkan."
-        )
-      );
+      
+      if (data?.audit_logged === false) {
+        toast(
+          data.warning ||
+          "Status berhasil diubah, tetapi riwayat aktivitas gagal dicatat.",
+          "error"
+        );
+      } else {
+        toast(
+          data.message || (
+            nextStatus
+              ? "Akun berhasil diaktifkan kembali."
+              : "Akun berhasil dinonaktifkan."
+          )
+        );
+      }
 
       // Ambil ulang data dari database agar status yang tampil
       // benar-benar sesuai dengan data yang tersimpan.
       await load();
+
 
     } catch (error) {
       console.error("Perubahan status anggota gagal:", error);
