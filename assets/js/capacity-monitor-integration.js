@@ -85,9 +85,20 @@
         throw new Error("Hanya Admin yang dapat melihat kapasitas.");
       }
 
-      const { data, error } = await db.rpc("sps_usage_metrics");
+            const { data: response, error } =
+        await db.functions.invoke("sps-usage-metrics", {
+          method: "POST",
+        });
 
       if (error) throw error;
+
+      if (!response?.success || !response?.data) {
+        throw new Error(
+          response?.error || "Metrik kapasitas gagal dimuat."
+        );
+      }
+
+      const data = response.data;
 
       const currentTarget = document.querySelector("#capContent");
       if (!currentTarget) return;
