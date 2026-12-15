@@ -95,73 +95,466 @@
       : button.dataset.original;
   }
 
-  function injectRecoveryStyles() {
-    if ($("#spsRecoveryStyles")) return;
-    const style = document.createElement("style");
-    style.id = "spsRecoveryStyles";
-    style.textContent = ` .sps-recovery-links{display:flex;align-items:center;justify-content:center;gap:10px;margin:15px 0 4px;font-size:12px;color:#82909d} .sps-recovery-links button,.sps-recovery-back{border:0;background:transparent;padding:4px 0;color:#1766a8;font:inherit;font-weight:700;cursor:pointer} .sps-recovery-links button:hover,.sps-recovery-back:hover{text-decoration:underline} .sps-recovery-panel{margin-top:14px;padding:18px;border:1px solid #dce5eb;border-radius:14px;background:#fff;box-shadow:0 8px 28px rgba(16,36,58,.07)} .sps-recovery-panel[hidden],.sps-recovery-panel form[hidden],.sps-recovery-result[hidden]{display:none!important} .sps-recovery-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px} .sps-recovery-head h3{margin:0;font-size:16px;color:#172f46} .sps-recovery-close{border:0;background:transparent;color:#64748b;font-size:24px;cursor:pointer} .sps-recovery-panel p{font-size:12px;line-height:1.65;color:#64748b;margin:8px 0 13px} .sps-recovery-panel label{display:block;margin:10px 0 6px;font-size:12px;font-weight:700;color:#34485a} .sps-recovery-panel input{width:100%;box-sizing:border-box;margin-bottom:10px} .sps-recovery-panel .btn{margin-top:8px} .sps-recovery-back{display:block;margin:12px auto 0} .sps-recovery-result{margin-top:12px;padding:12px;border-radius:10px;background:#eef6ff;color:#24527a;font-size:12px;line-height:1.6;overflow-wrap:anywhere} .sps-recovery-result[data-type="error"]{background:#fff0f0;color:#a63c45} .sps-recovery-result[data-type="success"]{background:#e8f4f0;color:#176553} .sps-recovered-username{display:block;margin-top:8px;padding:10px;border-radius:8px;background:#fff;color:#173d5b;font-size:17px;letter-spacing:.4px;text-align:center} .sps-login-muted{opacity:.45;pointer-events:none} `;
-    document.head.append(style);
-  }
+function injectRecoveryStyles() {
+  if ($("#spsRecoveryStyles")) return;
 
-  function ensureRecoveryUI() {
-    const form = $("#loginForm");
-    if (!form || $("#spsRecoveryLinks")) return;
+  const style = document.createElement("style");
+  style.id = "spsRecoveryStyles";
 
-    const links = document.createElement("div");
-    links.id = "spsRecoveryLinks";
-    links.className = "sps-recovery-links";
-    links.innerHTML = ` <button type="button" data-recovery-open="username">Lupa username?</button> <span aria-hidden="true">·</span> <button type="button" data-recovery-open="password">Lupa password?</button> `;
-    form.insertAdjacentElement("afterend", links);
-
-    const panel = document.createElement("section");
-    panel.id = "spsRecoveryPanel";
-    panel.className = "sps-recovery-panel";
-    panel.hidden = true;
-    panel.setAttribute("aria-live", "polite");
-    panel.innerHTML = ` <div class="sps-recovery-head"> <h3 id="spsRecoveryTitle">Pemulihan akun</h3> <button type="button" class="sps-recovery-close" data-recovery-close aria-label="Tutup">×</button> </div> <form id="spsForgotUsernameForm" hidden> <p>Masukkan email yang terdaftar pada akun SPS. Kami akan mengirim kode verifikasi ke email tersebut.</p> <label for="spsRecoveryEmail">Email terdaftar</label> <input id="spsRecoveryEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="nama@email.com"> <button class="btn btn-primary btn-block" type="submit">Kirim kode verifikasi</button> </form> <form id="spsVerifyUsernameForm" hidden> <p>Masukkan kode verifikasi yang dikirim ke email. Setelah berhasil, username akun akan ditampilkan.</p> <label for="spsRecoveryOtp">Kode verifikasi email</label> <input id="spsRecoveryOtp" name="token" inputmode="numeric" autocomplete="one-time-code" required minlength="6" maxlength="8" placeholder="Kode dari email"> <button class="btn btn-primary btn-block" type="submit">Verifikasi dan lihat username</button> </form> <form id="spsForgotPasswordForm" hidden> <p>Masukkan email yang terdaftar. Tautan untuk membuat password baru akan dikirim ke email tersebut.</p> <label for="spsPasswordEmail">Email terdaftar</label> <input id="spsPasswordEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="nama@email.com"> <button class="btn btn-primary btn-block" type="submit">Kirim tautan reset password</button> </form> <form id="spsNewPasswordForm" hidden> <p>Buat password baru untuk akun SPS Anda.</p> <label for="spsNewPassword">Password baru</label> <input id="spsNewPassword" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Minimal 8 karakter"> <label for="spsConfirmPassword">Ulangi password baru</label> <input id="spsConfirmPassword" name="confirm_password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Ulangi password baru"> <button class="btn btn-primary btn-block" type="submit">Simpan password baru</button> </form> <div id="spsRecoveryResult" class="sps-recovery-result" hidden></div> <button type="button" class="sps-recovery-back" data-recovery-close>Kembali ke login</button> `;
-    links.insertAdjacentElement("afterend", panel);
-  }
-
-  function showRecoveryPanel(mode) {
-    ensureRecoveryUI();
-    const panel = $("#spsRecoveryPanel");
-    if (!panel) return;
-    panel.hidden = false;
-    $("#loginForm")?.classList.add("sps-login-muted");
-    $("#spsRecoveryLinks")?.classList.add("sps-login-muted");
-    [
-      "#spsForgotUsernameForm",
-      "#spsVerifyUsernameForm",
-      "#spsForgotPasswordForm",
-      "#spsNewPasswordForm",
-      "#spsRecoveryResult",
-    ].forEach((selector) => {
-      const el = $(selector);
-      if (el) el.hidden = true;
-    });
-    clearRecoveryResult();
-
-    if (mode === "username") {
-      $("#spsRecoveryTitle").textContent = "Lupa username";
-      $("#spsForgotUsernameForm").hidden = false;
-    } else if (mode === "password") {
-      $("#spsRecoveryTitle").textContent = "Lupa password";
-      $("#spsForgotPasswordForm").hidden = false;
-    } else if (mode === "verify-username") {
-      $("#spsRecoveryTitle").textContent = "Verifikasi email";
-      $("#spsVerifyUsernameForm").hidden = false;
-    } else if (mode === "new-password") {
-      $("#spsRecoveryTitle").textContent = "Buat password baru";
-      $("#spsNewPasswordForm").hidden = false;
+  style.textContent = `
+    .sps-recovery-screen {
+      width: min(100%, 440px);
+      margin: 0 auto;
+      animation: spsRecoveryIn .25s ease;
     }
+
+    .sps-recovery-screen[hidden],
+    .login-form-wrap[hidden] {
+      display: none !important;
+    }
+
+    @keyframes spsRecoveryIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .sps-recovery-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 38px;
+      color: #10243a;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .sps-recovery-brand b {
+      font-weight: 500;
+      opacity: .72;
+    }
+
+    .sps-recovery-brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: #d5aa55;
+      color: #10243a;
+      font-size: 19px;
+    }
+
+    .sps-recovery-eyebrow {
+      color: #247a69;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .sps-recovery-screen > h2 {
+      margin: 9px 0;
+      color: #172b3e;
+      font-size: clamp(26px, 4vw, 32px);
+      letter-spacing: -1px;
+    }
+
+    .sps-recovery-subtitle {
+      margin-bottom: 24px;
+      color: #758394;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .sps-recovery-panel {
+      margin-top: 0;
+      padding: 22px;
+      border: 1px solid #e2e9ed;
+      border-radius: 17px;
+      background: #fff;
+      box-shadow: 0 12px 32px rgba(16,36,58,.07);
+    }
+
+    .sps-recovery-panel[hidden],
+    .sps-recovery-panel form[hidden],
+    .sps-recovery-result[hidden] {
+      display: none !important;
+    }
+
+    .sps-recovery-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sps-recovery-head h3 {
+      margin: 0;
+      color: #172f46;
+      font-size: 17px;
+    }
+
+    .sps-recovery-close {
+      border: 0;
+      background: transparent;
+      color: #64748b;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .sps-recovery-panel p {
+      margin: 8px 0 15px;
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .sps-recovery-panel label {
+      display: block;
+      margin: 12px 0 7px;
+      color: #34485a;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sps-recovery-panel input {
+      width: 100%;
+      min-height: 49px;
+      box-sizing: border-box;
+      margin-bottom: 9px;
+      padding: 12px 14px;
+      border: 1px solid #dfe6eb;
+      border-radius: 11px;
+      background: #fbfcfd;
+      font-size: 13px;
+    }
+
+    .sps-recovery-panel input:focus {
+      border-color: #247a69;
+      outline: none;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(36,122,105,.1);
+    }
+
+    .sps-recovery-panel .btn {
+      min-height: 49px;
+      margin-top: 12px;
+      border-radius: 11px;
+    }
+
+    .sps-recovery-back {
+      display: block;
+      margin: 17px auto 0;
+      padding: 7px;
+      border: 0;
+      background: transparent;
+      color: #247a69;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sps-recovery-back:hover {
+      text-decoration: underline;
+    }
+
+    .sps-recovery-result {
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 11px;
+      background: #eef6ff;
+      color: #24527a;
+      font-size: 12px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .sps-recovery-result[data-type="error"] {
+      background: #fff0f0;
+      color: #a63c45;
+    }
+
+    .sps-recovery-result[data-type="success"] {
+      background: #e8f4f0;
+      color: #176553;
+    }
+
+    .sps-recovered-username {
+      display: block;
+      margin-top: 9px;
+      padding: 12px;
+      border-radius: 9px;
+      background: #fff;
+      color: #173d5b;
+      font-size: 18px;
+      letter-spacing: .4px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .sps-recovery-screen {
+        width: 100%;
+        max-width: 470px;
+      }
+
+      .sps-recovery-brand {
+        margin-bottom: 34px;
+      }
+
+      .sps-recovery-panel {
+        padding: 20px;
+      }
+    }
+  `;
+
+  document.head.append(style);
+}
+
+function ensureRecoveryUI() {
+  const form = $("#loginForm");
+  const loginWrap = $("#loginScreen .login-form-wrap");
+
+  if (!form || !loginWrap || $("#spsRecoveryScreen")) return;
+
+  injectRecoveryStyles();
+
+  const links = document.createElement("div");
+  links.id = "spsRecoveryLinks";
+  links.className = "sps-recovery-links";
+
+  links.innerHTML = `
+    <button type="button" data-recovery-open="username">
+      Lupa username?
+    </button>
+    <span aria-hidden="true">·</span>
+    <button type="button" data-recovery-open="password">
+      Lupa password?
+    </button>
+  `;
+
+  form.insertAdjacentElement("afterend", links);
+
+  const screen = document.createElement("section");
+  screen.id = "spsRecoveryScreen";
+  screen.className = "sps-recovery-screen";
+  screen.hidden = true;
+
+  screen.innerHTML = `
+    <div class="sps-recovery-brand">
+      <span class="sps-recovery-brand-mark">M</span>
+      <span>MAS MAIL <b>DIGITAL</b></span>
+    </div>
+
+    <span class="sps-recovery-eyebrow">
+      PUSAT BANTUAN AKUN
+    </span>
+
+    <h2>Pemulihan akun SPS</h2>
+
+    <p class="sps-recovery-subtitle">
+      Ikuti langkah pemulihan akun untuk mendapatkan kembali
+      akses ke Sistem Pembayaran Santri.
+    </p>
+  `;
+
+  const panel = document.createElement("section");
+  panel.id = "spsRecoveryPanel";
+  panel.className = "sps-recovery-panel";
+  panel.setAttribute("aria-live", "polite");
+
+  panel.innerHTML = `
+    <div class="sps-recovery-head">
+      <h3 id="spsRecoveryTitle">Pemulihan akun</h3>
+      <button
+        type="button"
+        class="sps-recovery-close"
+        data-recovery-close
+        aria-label="Kembali ke login"
+      >×</button>
+    </div>
+
+    <form id="spsForgotUsernameForm" hidden>
+      <p>
+        Masukkan email yang terdaftar pada akun SPS.
+        Kami akan mengirim kode verifikasi ke email tersebut.
+      </p>
+
+      <label for="spsRecoveryEmail">Email terdaftar</label>
+      <input
+        id="spsRecoveryEmail"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        maxlength="254"
+        placeholder="nama@email.com"
+      >
+
+      <button class="btn btn-primary btn-block" type="submit">
+        Kirim kode verifikasi
+      </button>
+    </form>
+
+    <form id="spsVerifyUsernameForm" hidden>
+      <p>
+        Masukkan kode verifikasi yang dikirim ke email.
+        Setelah berhasil, username akun akan ditampilkan.
+      </p>
+
+      <label for="spsRecoveryOtp">Kode verifikasi email</label>
+      <input
+        id="spsRecoveryOtp"
+        name="token"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        required
+        minlength="6"
+        maxlength="8"
+        placeholder="Kode dari email"
+      >
+
+      <button class="btn btn-primary btn-block" type="submit">
+        Verifikasi dan lihat username
+      </button>
+    </form>
+
+    <form id="spsForgotPasswordForm" hidden>
+      <p>
+        Masukkan email yang terdaftar.
+        Tautan untuk membuat password baru akan dikirim ke email tersebut.
+      </p>
+
+      <label for="spsPasswordEmail">Email terdaftar</label>
+      <input
+        id="spsPasswordEmail"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        maxlength="254"
+        placeholder="nama@email.com"
+      >
+
+      <button class="btn btn-primary btn-block" type="submit">
+        Kirim tautan reset password
+      </button>
+    </form>
+
+    <form id="spsNewPasswordForm" hidden>
+      <p>
+        Buat password baru untuk akun SPS Anda.
+      </p>
+
+      <label for="spsNewPassword">Password baru</label>
+      <input
+        id="spsNewPassword"
+        name="password"
+        type="password"
+        autocomplete="new-password"
+        required
+        minlength="8"
+        maxlength="72"
+        placeholder="Minimal 8 karakter"
+      >
+
+      <label for="spsConfirmPassword">Ulangi password baru</label>
+      <input
+        id="spsConfirmPassword"
+        name="confirm_password"
+        type="password"
+        autocomplete="new-password"
+        required
+        minlength="8"
+        maxlength="72"
+        placeholder="Ulangi password baru"
+      >
+
+      <button class="btn btn-primary btn-block" type="submit">
+        Simpan password baru
+      </button>
+    </form>
+
+    <div
+      id="spsRecoveryResult"
+      class="sps-recovery-result"
+      hidden
+    ></div>
+
+    <button
+      type="button"
+      class="sps-recovery-back"
+      data-recovery-close
+    >
+      ← Kembali ke login
+    </button>
+  `;
+
+  screen.append(panel);
+
+  const loginPanel = $("#loginScreen .login-panel");
+  loginPanel.append(screen);
+}
+
+function showRecoveryPanel(mode) {
+  ensureRecoveryUI();
+
+  const panel = $("#spsRecoveryPanel");
+  const screen = $("#spsRecoveryScreen");
+  const loginWrap = $("#loginScreen .login-form-wrap");
+
+  if (!panel || !screen || !loginWrap) return;
+
+  loginWrap.hidden = true;
+  screen.hidden = false;
+  panel.hidden = false;
+
+  [
+    "#spsForgotUsernameForm",
+    "#spsVerifyUsernameForm",
+    "#spsForgotPasswordForm",
+    "#spsNewPasswordForm",
+    "#spsRecoveryResult",
+  ].forEach((selector) => {
+    const el = $(selector);
+    if (el) el.hidden = true;
+  });
+
+  clearRecoveryResult();
+  clearStatus();
+
+  if (mode === "username") {
+    $("#spsRecoveryTitle").textContent = "Lupa username";
+    $("#spsForgotUsernameForm").hidden = false;
+  } else if (mode === "password") {
+    $("#spsRecoveryTitle").textContent = "Lupa password";
+    $("#spsForgotPasswordForm").hidden = false;
+  } else if (mode === "verify-username") {
+    $("#spsRecoveryTitle").textContent = "Verifikasi email";
+    $("#spsVerifyUsernameForm").hidden = false;
+  } else if (mode === "new-password") {
+    $("#spsRecoveryTitle").textContent = "Buat password baru";
+    $("#spsNewPasswordForm").hidden = false;
   }
 
-  function hideRecoveryPanel() {
-    $("#spsRecoveryPanel")?.setAttribute("hidden", "");
-    $("#loginForm")?.classList.remove("sps-login-muted");
-    $("#spsRecoveryLinks")?.classList.remove("sps-login-muted");
-    clearStatus();
-  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function hideRecoveryPanel() {
+  const screen = $("#spsRecoveryScreen");
+  const loginWrap = $("#loginScreen .login-form-wrap");
+
+  if (screen) screen.hidden = true;
+  if (loginWrap) loginWrap.hidden = false;
+
+  clearStatus();
+}
 
   function clearRecoveryResult() {
     const result = $("#spsRecoveryResult");
