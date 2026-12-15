@@ -294,7 +294,7 @@
 
   async function login(username, password) {
     const { data, error } = await db.functions.invoke("login-with-username", {
-      body: { username: username.trim().toLowerCase(), password },
+      body: { username: username.trim(), password },
     });
     if (error) {
       let detail = error.message || "Login gagal.";
@@ -512,7 +512,7 @@
         event.preventDefault();
         event.stopImmediatePropagation();
         if (busy) return;
-        const username = $("#username")?.value.trim().toLowerCase();
+        const username = $("#username")?.value.trim();
         const password = $("#password")?.value;
         if (!username || !password) {
           status("Masukkan username dan password.", "error");
