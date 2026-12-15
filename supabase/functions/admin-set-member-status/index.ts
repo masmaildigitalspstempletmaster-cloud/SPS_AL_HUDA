@@ -182,16 +182,22 @@ Deno.serve(async (req: Request) => {
       description,
     });
 
-    if (auditError) {
-      const { error: rollbackError } = await adminClient
-        .from("memberships")
-        .update({ is_active: target.is_active })
-        .eq("id", membershipId)
-        .eq("institution_id", institutionId);
-      if (rollbackError) {
-        console.error("Rollback status anggota gagal:", rollbackError.message);
-      }
-      throw new Error("Perubahan status dibatalkan karena pencatatan riwayat aktivitas gagal.");
+        if (auditError) {
+      console.error("Status anggota berhasil diubah, tetapi audit gagal dicatat.", {
+        membershipId,
+        institutionId,
+        nextActive,
+        message: auditError.message,
+      });
+
+      return json({
+        success: true,
+        status_updated: true,
+        audit_logged: false,
+        warning: nextActive
+          ? "Akun berhasil diaktifkan, tetapi riwayat aktivitas gagal dicatat."
+          : "Akun berhasil dinonaktifkan, tetapi riwayat aktivitas gagal dicatat.",
+      }, 200);
     }
 
     return json({
