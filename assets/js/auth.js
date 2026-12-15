@@ -341,48 +341,81 @@
     );
   }
 
-  async function verifyUsernameRecovery(form) {
-    const email = String($("#spsRecoveryEmail")?.value || "")
-      .trim()
-      .toLowerCase();
-    const token = String(new FormData(form).get("token") || "").trim();
-    if (!email || !token)
-      throw new Error("Masukkan email dan kode verifikasi.");
-    const { data, error } = await db.auth.verifyOtp({
-      email,
-      token,
-      type: "email",
-    });
-    if (error) throw error;
-    if (!data.user) throw new Error("Verifikasi email belum berhasil.");
-    const { data: rows, error: memberError } = await db
-      .from("memberships")
-      .select("username")
-      .eq("user_id", data.user.id)
-      .eq("is_active", true)
-      .limit(2);
-    if (memberError) throw memberError;
-    const names = (rows || []).map((row) => row.username).filter(Boolean);
-    await db.auth.signOut();
-    recoveryMode = false;
-    $("#spsVerifyUsernameForm").hidden = true;
-    const result = $("#spsRecoveryResult");
-    if (!result) return;
-    result.replaceChildren();
-    if (names.length === 1) {
-      const lead = document.createElement("p");
-      lead.textContent = "Verifikasi berhasil. Username akun Anda:";
-      const username = document.createElement("strong");
-      username.className = "sps-recovered-username";
-      username.textContent = names[0];
-      result.append(lead, username);
-    } else {
-      result.textContent =
-        "Akun aktif tidak ditemukan atau memiliki lebih dari satu keanggotaan. Silakan hubungi administrator.";
-    }
-    result.hidden = false;
-    result.dataset.type = "success";
+
+async function verifyUsernameRecovery(form) {
+  const email = String($("#spsRecoveryEmail")?.value || "")
+    .trim()
+    .toLowerCase();
+
+  const token = String(new FormData(form).get("token") || "").trim();
+
+  if (!email || !token) {
+    throw new Error("Masukkan email dan kode verifikasi.");
   }
+
+  const { data, error } = await db.auth.verifyOtp({
+    email,
+    token,
+    type: "email",
+  });
+
+  if (error) throw error;
+
+  if (!data.user) {
+    throw new Error("Verifikasi email belum berhasil.");
+  }
+
+  // Ambil seluruh keanggotaan milik pengguna,
+  // termasuk akun yang berstatus nonaktif.
+  const { data: rows, error: memberError } = await db
+    .from("memberships")
+    .select("username,is_active")
+    .eq("user_id", data.user.id);
+
+  if (memberError) {
+    await db.auth.signOut();
+    throw memberError;
+  }
+
+  const names = [
+    ...new Set(
+      (rows || [])
+        .map((row) => row.username)
+        .filter(Boolean)
+    ),
+  ];
+
+  await db.auth.signOut();
+  recoveryMode = false;
+
+  $("#spsVerifyUsernameForm").hidden = true;
+
+  const result = $("#spsRecoveryResult");
+  if (!result) return;
+
+  result.replaceChildren();
+
+  if (names.length === 1) {
+    const lead = document.createElement("p");
+    lead.textContent = "Verifikasi email berhasil. Username akun Anda:";
+
+    const username = document.createElement("strong");
+    username.className = "sps-recovered-username";
+    username.textContent = names[0];
+
+    result.append(lead, username);
+
+    result.dataset.type = "success";
+  } else {
+    result.textContent =
+      "Data akun tidak ditemukan atau tidak memenuhi aturan satu username per akun. Silakan hubungi administrator.";
+
+    result.dataset.type = "error";
+  }
+
+  result.hidden = false;
+}
+
 
   async function requestPasswordReset(form) {
     const email = String(new FormData(form).get("email") || "")
