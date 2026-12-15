@@ -422,7 +422,8 @@ async function verifyUsernameRecovery(form) {
       .trim()
       .toLowerCase();
     if (!email) throw new Error("Masukkan email terdaftar.");
-    const redirectTo = `${window.location.origin}${window.location.pathname}?sps_recovery=1`;
+    const redirectTo =
+  "https://masmaildigitalspstempletmaster-cloud.github.io/SPS_AL_HUDA/?sps_recovery=1";
     const { error } = await db.auth.resetPasswordForEmail(email, {
       redirectTo,
     });
@@ -441,6 +442,10 @@ async function verifyUsernameRecovery(form) {
       throw new Error("Password harus terdiri dari 8–72 karakter.");
     if (password !== confirmation)
       throw new Error("Konfirmasi password tidak sama.");
+    if (!recoveryMode) {
+  throw new Error(
+    "Sesi pemulihan tidak valid. Silakan minta tautan reset password yang baru."
+  );}
     const { error } = await db.auth.updateUser({ password });
     if (error) throw error;
     await db.auth.signOut();
