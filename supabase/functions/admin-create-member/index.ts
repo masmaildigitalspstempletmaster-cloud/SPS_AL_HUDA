@@ -201,15 +201,22 @@ Deno.serve(async (req: Request) => {
       .single();
 
     if (insertError || !newMembership) {
-      await adminClient.auth.admin.deleteUser(authUserId);
-      throw Object.assign(
-        new Error(
-          insertError?.code === "23505"
-            ? "Username sudah digunakan pada lembaga ini."
-            : "Keanggotaan anggota gagal disimpan. Akun sementara telah dibatalkan.",
-        ),
-        { status: insertError?.code === "23505" ? 409 : 400 },
-      );
+      console.error("Membership gagal disimpan. Akun Auth dipertahankan.", {
+        authUserId,
+        code: insertError?.code,
+        message: insertError?.message,
+      });
+
+      return json({
+        success: false,
+        account_created: true,
+        membership_created: false,
+        audit_logged: false,
+        auth_user_id: authUserId,
+        error: insertError?.code === "23505"
+          ? "Akun Auth sudah dibuat, tetapi username bentrok. Akun tidak dihapus. Hubungi pengelola untuk rekonsiliasi."
+          : "Akun Auth sudah dibuat, tetapi data keanggotaan gagal disimpan. Akun dipertahankan dan perlu rekonsiliasi Admin.",
+      }, 500);
     }
 
     const { error: auditError } = await adminClient.from("audit_logs").insert({
@@ -221,21 +228,21 @@ Deno.serve(async (req: Request) => {
       description: `Akun anggota ${fullName} (${role}) berhasil dibuat oleh Admin.`,
     });
 
-    if (auditError) {
-      const { error: rollbackMembershipError } = await adminClient
-        .from("memberships")
-        .delete()
-        .eq("id", newMembership.id)
-        .eq("institution_id", institutionId);
-      const { error: rollbackAuthError } = await adminClient.auth.admin.deleteUser(authUserId);
+        if (auditError) {
+      console.error("Akun berhasil dibuat, tetapi audit gagal dicatat.", {
+        authUserId,
+        membershipId: newMembership.id,
+        message: auditError.message,
+      });
 
-      if (rollbackMembershipError || rollbackAuthError) {
-        console.error("Rollback pembuatan anggota tidak lengkap.", {
-          membership: rollbackMembershipError?.message,
-          auth: rollbackAuthError?.message,
-        });
-      }
-      throw new Error("Akun tidak jadi dibuat karena pencatatan riwayat aktivitas gagal.");
+      return json({
+        success: true,
+        account_created: true,
+        membership_created: true,
+        audit_logged: false,
+        warning: "Akun berhasil dibuat dan dapat digunakan, tetapi riwayat aktivitas gagal dicatat. Mohon periksa audit log.",
+        membership_id: newMembership.id,
+      }, 200);
     }
 
     return json({
