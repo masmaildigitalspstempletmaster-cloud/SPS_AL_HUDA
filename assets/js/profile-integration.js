@@ -202,6 +202,13 @@
           </button>
         </div>
       </form>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger"
+          data-action="logout">
+          Keluar dari akun
+        </button>
+      </div>
     `;
 
     $("#modalTitle").textContent = "Pengaturan profil";
