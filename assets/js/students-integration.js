@@ -77,6 +77,15 @@ async function save(form){
 }
 
 async function detail(id) {
+  const shared = await window.SPS_CORE.getContext({ refresh: true });
+
+  ctx = {
+    userId: shared.userId,
+    institutionId: shared.institutionId,
+    role: shared.role,
+    institutionName: shared.institutionName
+  };
+
   const s = rows.find(x => x.id === id);
   if (!s) return;
 
