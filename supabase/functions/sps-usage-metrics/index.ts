@@ -33,15 +33,40 @@ function namedKey(name: string): string | null {
   }
 }
 
+
 Deno.serve(async (req: Request) => {
+  if (!allowedOrigin) {
+    return json(
+      {
+        success: false,
+        error: "Origin frontend belum dikonfigurasi.",
+      },
+      500
+    );
+  }
+
+  const origin = req.headers.get("Origin");
+
+  if (origin && origin !== allowedOrigin) {
+    return json(
+      {
+        success: false,
+        error: "Origin tidak diizinkan.",
+      },
+      403
+    );
+  }
+
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
   if (req.method !== "POST") {
-    return json({ success: false, error: "Metode tidak didukung." }, 405);
+    return json(
+      { success: false, error: "Metode tidak didukung." },
+      405
+    );
   }
-
   try {
     const authorization = req.headers.get("Authorization") || "";
     const match = authorization.match(/^Bearer\s+(.+)$/i);
