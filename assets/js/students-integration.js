@@ -91,10 +91,10 @@ async function detail(id) {
 
   const { data: billRows, error: billError } = await db
     .from("bills")
-    .select("id,bill_number,description,amount,due_date,period_month,status,payment_types(name)")
-    .eq("institution_id", ctx.institutionId)
-    .eq("student_id", s.id)
-    .in("status", ["unpaid", "partial"])
+.select("id,bill_number,description,amount,standard_amount,concession_amount,concession_reason,due_date,period_month,status,payment_types(name)")
+.eq("institution_id", ctx.institutionId)
+.eq("student_id", s.id)
+.in("status", ["unpaid", "partial", "exempt"])
     .order("period_month", { ascending: true, nullsFirst: true })
     .limit(100);
 
@@ -138,8 +138,9 @@ async function detail(id) {
   const bills = outstanding.map(b => {
     const paid = paidMap[b.id] || 0;
     const remaining = Math.max(0, Number(b.amount) - paid);
+
     return { ...b, paid, remaining };
-  }).filter(b => b.remaining > 0);
+  }).filter(b => b.status === "exempt" || b.remaining > 0);
 
   const totalRemaining = bills.reduce(
     (sum, b) => sum + b.remaining, 0
@@ -154,11 +155,18 @@ async function detail(id) {
             <small>${esc(b.bill_number || "—")} · ${esc(dateText(b.period_month))}</small>
           </div>
           <span class="dbs-bill-status ${b.status}">
-            ${b.status === "partial" ? "Sebagian" : "Belum dibayar"}
+            ${b.status === "exempt" ? "Dibebaskan" : b.status === "partial" ? "Sebagian" : "Belum dibayar"}
           </span>
         </div>
 
         <div class="dbs-bill-values">
+        ${b.status === "exempt" ? `
+  <div class="dbs-bill-remaining">
+    <small>Status pembebasan</small>
+    <b>Rp0 — Dibebaskan 100%</b>
+    <small>${esc(b.concession_reason || "Pembebasan biaya")}</small>
+  </div>
+` : ""}
           <div><small>Total tagihan</small><b>${rupiah(b.amount)}</b></div>
           <div><small>Sudah dibayar</small><b>${rupiah(b.paid)}</b></div>
           <div class="dbs-bill-remaining">
