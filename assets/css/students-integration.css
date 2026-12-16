@@ -187,3 +187,7 @@
     font-size: 19px;
   }
 }
+.dbs-bill-status.exempt {
+  background: #e8f5ee;
+  color: #287b56;
+}
