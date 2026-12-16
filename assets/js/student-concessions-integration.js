@@ -449,15 +449,56 @@
     if (studentId) saveForm(event.target, studentId);
   });
 
+
+  let contextPromise = null;
+
+  async function ensureContextAndButton(sheet) {
+    if (!ctx) {
+      if (!contextPromise) {
+        contextPromise = window.SPS_CORE.getContext()
+          .then(shared => {
+            ctx = {
+              userId: shared.userId,
+              institutionId: shared.institutionId,
+              role: shared.role
+            };
+            return ctx;
+          })
+          .catch(error => {
+            console.error("Gagal memuat konteks keringanan:", error);
+            return null;
+          })
+          .finally(() => {
+            contextPromise = null;
+          });
+      }
+
+      await contextPromise;
+    }
+
+    if (sheet && document.body.contains(sheet)) {
+      addButton(sheet);
+    }
+  }
+
   const observer = new MutationObserver(() => {
     const sheet = $("#dbsSheet");
-    if (sheet) addButton(sheet);
+    if (sheet) {
+      ensureContextAndButton(sheet);
+    }
   });
 
-  observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
 
   db.auth.onAuthStateChange(() => {
     ctx = null;
+    const sheet = $("#dbsSheet");
+    if (sheet) {
+      ensureContextAndButton(sheet);
+    }
   });
 
   console.info("Modul pengelolaan keringanan siap.");
