@@ -52,7 +52,29 @@
   role: shared.role
 };
   }
+function activeStudentSheet() {
+  return $("#spsV1StudentSheet") || $("#dbsSheet");
+}
 
+function activeStudentId() {
+  const sheet = activeStudentSheet();
+
+  return (
+    sheet?.querySelector("[data-db-edit]")?.dataset.dbEdit ||
+    sheet?.querySelector("[data-sc-open]")?.dataset.studentId ||
+    null
+  );
+}
+
+function activeStudentName() {
+  const sheet = activeStudentSheet();
+
+  return (
+    $(".sps-v1-profile h3", sheet)?.textContent ||
+    $(".dbs-profile h3", sheet)?.textContent ||
+    "Detail santri"
+  );
+}
   async function loadData(studentId) {
     const [typesResult, concessionsResult] = await Promise.all([
       db.from("payment_types")
@@ -338,7 +360,7 @@
 
       toast("Aturan keringanan berhasil disimpan.");
       await loadData(studentId);
-      openModal(studentId, $("#dbsSheet .dbs-profile h3")?.textContent || "Detail santri");
+      openModal(studentId, activeStudentName());
     } catch (error) {
       console.error("Simpan keringanan:", error);
       toast(error.message || "Aturan keringanan gagal disimpan.", "error");
@@ -367,7 +389,7 @@
 
       toast("Aturan keringanan berhasil dinonaktifkan.");
       await loadData(studentId);
-      openModal(studentId, $("#dbsSheet .dbs-profile h3")?.textContent || "Detail santri");
+      openModal(studentId, activeStudentName());
     } catch (error) {
       console.error("Nonaktifkan keringanan:", error);
       toast(error.message || "Aturan gagal dinonaktifkan.", "error");
@@ -387,36 +409,37 @@
     }
   }
 
-  function addButton(sheet) {
-    if (!ctx || ctx.role !== "admin") return;
+function addButton(sheet) {
+  if (!ctx || ctx.role !== "admin") return;
 
-    const actions = $(".dbs-sheet-actions", sheet);
-    if (!actions || $("[data-sc-open]", actions)) return;
+  const actions = $(".dbs-sheet-actions", sheet);
+  if (!actions || $("[data-sc-open]", actions)) return;
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "btn btn-secondary";
-    button.dataset.scOpen = "";
-    button.textContent = "Atur keringanan";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-secondary";
+  button.dataset.scOpen = "";
+  button.dataset.studentId =
+    sheet.querySelector("[data-db-edit]")?.dataset.dbEdit || "";
 
-    actions.prepend(button);
-  }
+  button.textContent = "Atur keringanan";
+  actions.prepend(button);
+}
 
   document.addEventListener("click", async event => {
     const open = event.target.closest("[data-sc-open]");
     if (open) {
       event.preventDefault();
-      const sheet = $("#dbsSheet");
-      const studentId = sheet?.querySelector("[data-db-edit]")?.dataset.dbEdit;
-      const studentName = $(".dbs-profile h3", sheet)?.textContent || "Santri";
+      const studentId = activeStudentId();
+      const studentName = activeStudentName();
 
-      if (!studentId) {
-        toast("Identitas santri tidak ditemukan.", "error");
-        return;
-      }
+if (!studentId) {
+  toast("Identitas santri tidak ditemukan.", "error");
+  return;
+}
 
-      await showManager(studentId, studentName);
-      return;
+await showManager(studentId, studentName);
+return;
     }
 
     if (event.target.closest("[data-sc-close]") ||
@@ -427,7 +450,7 @@
 
     const deactivateButton = event.target.closest("[data-sc-deactivate]");
     if (deactivateButton) {
-      const studentId = $("#dbsSheet")?.querySelector("[data-db-edit]")?.dataset.dbEdit;
+      const studentId = activeStudentId();
       if (studentId) {
         await deactivate(deactivateButton.dataset.scDeactivate, studentId);
       }
@@ -445,7 +468,7 @@
     if (event.target.id !== "scForm") return;
     event.preventDefault();
 
-    const studentId = $("#dbsSheet")?.querySelector("[data-db-edit]")?.dataset.dbEdit;
+    const studentId = activeStudentId();
     if (studentId) saveForm(event.target, studentId);
   });
 
