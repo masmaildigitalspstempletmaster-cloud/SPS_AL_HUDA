@@ -1,9 +1,14 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+
+const allowedOrigin = Deno.env.get("FRONTEND_ORIGIN") || "";
+
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Origin": allowedOrigin,
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
   "Content-Type": "application/json; charset=utf-8",
 };
 
@@ -100,15 +105,38 @@ async function bodyOf(req: Request): Promise<Record<string, unknown>> {
   }
 }
 
+
 function preflightOrMethod(req: Request): Response | null {
+  if (!allowedOrigin) {
+    return json(
+      { success: false, error: "Origin frontend belum dikonfigurasi." },
+      500
+    );
+  }
+
+  const origin = req.headers.get("Origin");
+
+  if (origin && origin !== allowedOrigin) {
+    return json(
+      { success: false, error: "Origin tidak diizinkan." },
+      403
+    );
+  }
+
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
+
   if (req.method !== "POST") {
-    return json({ success: false, error: "Metode permintaan tidak didukung." }, 405);
+    return json(
+      { success: false, error: "Metode permintaan tidak didukung." },
+      405
+    );
   }
+
   return null;
 }
+
 
 Deno.serve(async (req: Request) => {
   const early = preflightOrMethod(req);
