@@ -453,28 +453,52 @@ function ensureRecoveryUI() {
       </p>
 
       <label for="spsNewPassword">Password baru</label>
-      <input
-        id="spsNewPassword"
-        name="password"
-        type="password"
-        autocomplete="new-password"
-        required
-        minlength="8"
-        maxlength="72"
-        placeholder="Minimal 8 karakter"
-      >
 
-      <label for="spsConfirmPassword">Ulangi password baru</label>
-      <input
-        id="spsConfirmPassword"
-        name="confirm_password"
-        type="password"
-        autocomplete="new-password"
-        required
-        minlength="8"
-        maxlength="72"
-        placeholder="Ulangi password baru"
-      >
+<div class="password-wrap">
+  <input
+    id="spsNewPassword"
+    name="password"
+    type="password"
+    autocomplete="new-password"
+    required
+    minlength="8"
+    maxlength="72"
+    placeholder="Minimal 8 karakter"
+  >
+
+  <button
+    type="button"
+    class="password-toggle"
+    data-password-toggle
+    data-target="spsNewPassword"
+    aria-label="Tampilkan password"
+    aria-pressed="false"
+  >◉</button>
+</div>
+
+<label for="spsConfirmPassword">Ulangi password baru</label>
+
+<div class="password-wrap">
+  <input
+    id="spsConfirmPassword"
+    name="confirm_password"
+    type="password"
+    autocomplete="new-password"
+    required
+    minlength="8"
+    maxlength="72"
+    placeholder="Ulangi password baru"
+  >
+
+  <button
+    type="button"
+    class="password-toggle"
+    data-password-toggle
+    data-target="spsConfirmPassword"
+    aria-label="Tampilkan password"
+    aria-pressed="false"
+  >◉</button>
+</div>
 
       <button class="btn btn-primary btn-block" type="submit">
         Simpan password baru
