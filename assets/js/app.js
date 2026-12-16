@@ -201,10 +201,26 @@
     }
   });
 
-  $("#togglePassword")?.addEventListener("click", () => {
-    const password = $("#password");
-    if (password) password.type = password.type === "password" ? "text" : "password";
-  });
+document.addEventListener("click", (event) => {
+  const toggle = event.target.closest("[data-password-toggle]");
+  if (!toggle) return;
+
+  const targetId = toggle.dataset.target;
+  const password = document.getElementById(targetId);
+
+  if (!password) return;
+
+  const isVisible = password.type === "password";
+
+  password.type = isVisible ? "text" : "password";
+
+  toggle.setAttribute(
+    "aria-label",
+    isVisible ? "Sembunyikan password" : "Tampilkan password"
+  );
+
+  toggle.setAttribute("aria-pressed", String(isVisible));
+});
 
   window.SPS_APP = Object.freeze({ enter });
 })();
