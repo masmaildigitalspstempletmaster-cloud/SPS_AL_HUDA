@@ -203,17 +203,17 @@ async function getContext() {
     );
     return activeStudents * perStudent;
   }
-
   function statusInfo(status) {
-    const map = {
-      unpaid: ["Belum dibayar", "unpaid"],
-      partial: ["Dibayar sebagian", "partial"],
-      paid: ["Lunas", "paid"],
-      cancelled: ["Dibatalkan", "cancelled"]
-    };
+  const map = {
+    unpaid: ["Belum dibayar", "unpaid"],
+    partial: ["Dibayar sebagian", "partial"],
+    paid: ["Lunas", "paid"],
+    cancelled: ["Dibatalkan", "cancelled"],
+    exempt: ["Dibebaskan", "exempt"]
+  };
 
-    return map[status] || [status || "—", "unpaid"];
-  }
+  return map[status] || [status || "—", "unpaid"];
+}
 
   function renderTypes() {
     if (!monthlyTypes.length) {
@@ -274,9 +274,10 @@ async function getContext() {
     const total = expectedTotal();
     const expected = expectedBillCount();
 
-    const unpaid = bills.filter(x => x.status === "unpaid").length;
-    const partial = bills.filter(x => x.status === "partial").length;
-    const paid = bills.filter(x => x.status === "paid").length;
+const unpaid = bills.filter(x => x.status === "unpaid").length;
+const partial = bills.filter(x => x.status === "partial").length;
+const paid = bills.filter(x => x.status === "paid").length;
+const exempt = bills.filter(x => x.status === "exempt").length;
 
     page.innerHTML = heading() + `
       <div class="mb-period-bar">
@@ -378,6 +379,7 @@ async function getContext() {
         <div><span class="mb-dot unpaid"></span>Belum dibayar <b>${unpaid}</b></div>
         <div><span class="mb-dot partial"></span>Sebagian <b>${partial}</b></div>
         <div><span class="mb-dot paid"></span>Lunas <b>${paid}</b></div>
+        <div><span class="mb-dot exempt"></span>Dibebaskan <b>${exempt}</b></div>
       </div>
 
       <section class="panel mb-list-panel">
