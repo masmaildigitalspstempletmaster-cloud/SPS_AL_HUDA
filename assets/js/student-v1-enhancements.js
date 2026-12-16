@@ -203,6 +203,24 @@
           ${historyError
             ? `<div class="sps-v1-history-error"><b>Riwayat belum dapat dimuat</b><span>${esc(historyError)}</span></div>`
             : historyMarkup(history.rows, history.map)}
+            ${context.role === "admin" ? `
+  <div class="sps-v1-admin-actions">
+    <button
+      type="button"
+      class="btn btn-primary"
+      data-db-edit="${esc(student.id)}">
+      Ubah data santri
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-outline"
+      data-sc-open
+      data-student-id="${esc(student.id)}">
+      Atur keringanan
+    </button>
+  </div>
+` : ""}
         </section>
       </section>`;
 
