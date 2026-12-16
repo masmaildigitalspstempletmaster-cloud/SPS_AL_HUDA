@@ -74,6 +74,7 @@
     };
   }
 
+
   function renderProfile(data) {
     const body = $("#modalBody");
     if (!body) return;
@@ -85,135 +86,231 @@
     const role = escapeHtml(data.context.role || "");
 
     body.innerHTML = `
-      <div class="notice" style="margin-bottom:16px">
-        Perubahan profil hanya berlaku untuk akun Anda sendiri.
-        Hak akses dan role tidak dapat diubah melalui halaman ini.
+      <style>
+        .sps-profile-hero {
+          display:flex;align-items:center;gap:13px;
+          padding:16px;margin-bottom:15px;
+          border-radius:16px;
+          background:linear-gradient(135deg,#10243a,#205d58);
+          color:#fff;
+        }
+        .sps-profile-avatar {
+          width:48px;height:48px;flex:0 0 48px;
+          display:grid;place-items:center;
+          border-radius:15px;background:#d5aa55;
+          color:#10243a;font-size:17px;font-weight:800;
+        }
+        .sps-profile-hero small {
+          display:block;color:#d4e1e5;font-size:10px;margin-top:4px;
+        }
+        .sps-profile-section {
+          border:1px solid #e7ebf0;border-radius:14px;
+          margin:10px 0;background:#fff;overflow:hidden;
+        }
+        .sps-profile-section summary {
+          list-style:none;cursor:pointer;
+          display:flex;align-items:center;gap:11px;
+          padding:15px;font-weight:800;font-size:12px;
+        }
+        .sps-profile-section summary::-webkit-details-marker {
+          display:none;
+        }
+        .sps-profile-section summary:after {
+          content:"＋";margin-left:auto;color:#247a69;font-size:17px;
+        }
+        .sps-profile-section[open] summary:after {
+          content:"−";
+        }
+        .sps-profile-section[open] summary {
+          border-bottom:1px solid #e7ebf0;
+          background:#f8fafb;
+        }
+        .sps-profile-icon {
+          width:34px;height:34px;display:grid;place-items:center;
+          border-radius:10px;background:#e8f4f0;color:#247a69;
+          font-size:16px;
+        }
+        .sps-profile-content {padding:5px 15px 16px}
+        .sps-profile-content .field label {margin-top:13px}
+        .sps-profile-content .modal-actions {margin-top:15px}
+        .sps-profile-note {
+          font-size:10px;line-height:1.6;color:#718096;
+          margin:10px 0 0;
+        }
+        .sps-profile-footer {
+          display:flex;justify-content:space-between;
+          align-items:center;gap:10px;margin-top:16px;
+          padding-top:14px;border-top:1px solid #e7ebf0;
+        }
+        @media(max-width:480px) {
+          .sps-profile-section summary {padding:12px}
+          .sps-profile-content {padding:4px 12px 13px}
+        }
+      </style>
+
+      <div class="sps-profile-hero">
+        <div class="sps-profile-avatar">
+          ${escapeHtml(
+            (data.profile.full_name || data.profile.username || "U")
+              .trim().split(/\\s+/).slice(0,2)
+              .map(part => part[0] || "").join("").toUpperCase()
+          )}
+        </div>
+        <div>
+          <strong>${name}</strong>
+          <small>@${username} · ${role}</small>
+        </div>
       </div>
 
-      <form id="spsProfileDetailsForm">
-        <h3>Informasi profil</h3>
+      <div class="notice">
+        Kelola informasi akun pribadi Anda di sini.
+        Role dan hak akses tidak dapat diubah melalui pengaturan profil.
+      </div>
 
-        <div class="field">
-          <label for="spsProfileName">Nama lengkap</label>
-          <input id="spsProfileName" name="full_name"
-            value="${name}" maxlength="160" required>
+      <details class="sps-profile-section" open>
+        <summary>
+          <span class="sps-profile-icon">♙</span>
+          Informasi pribadi
+        </summary>
+
+        <div class="sps-profile-content">
+          <form id="spsProfileDetailsForm">
+            <div class="field">
+              <label for="spsProfileName">Nama lengkap</label>
+              <input id="spsProfileName" name="full_name"
+                value="${name}" maxlength="160" required>
+            </div>
+
+            <div class="field">
+              <label for="spsProfileUsername">Username</label>
+              <input id="spsProfileUsername" name="username"
+                value="${username}" minlength="3" maxlength="30"
+                pattern="[a-zA-Z0-9._-]+" required>
+              <small class="muted">3–30 karakter. Username harus unik.</small>
+            </div>
+
+            <div class="field">
+              <label for="spsProfilePhone">Nomor telepon</label>
+              <input id="spsProfilePhone" name="phone"
+                value="${phone}" maxlength="30" autocomplete="tel">
+            </div>
+
+            <div class="field">
+              <label>Hak akses</label>
+              <input value="${role}" disabled>
+            </div>
+
+            <div class="modal-actions">
+              <button class="btn btn-primary" type="submit">
+                Simpan profil
+              </button>
+            </div>
+          </form>
         </div>
+      </details>
 
-        <div class="field">
-          <label for="spsProfileUsername">Username</label>
-          <input id="spsProfileUsername" name="username"
-            value="${username}" minlength="3" maxlength="30"
-            pattern="[a-zA-Z0-9._-]+" required>
-          <small class="muted">3–30 karakter. Username harus unik.</small>
+      <details class="sps-profile-section">
+        <summary>
+          <span class="sps-profile-icon">✉</span>
+          Alamat email
+        </summary>
+
+        <div class="sps-profile-content">
+          <form id="spsProfileEmailForm">
+            <div class="field">
+              <label for="spsProfileEmail">Email akun</label>
+              <input id="spsProfileEmail" name="email"
+                type="email" value="${email}" maxlength="254"
+                autocomplete="email" required>
+            </div>
+
+            <p class="sps-profile-note">
+              Perubahan email harus dikonfirmasi melalui tautan
+              yang dikirim oleh Supabase.
+            </p>
+
+            <div class="modal-actions">
+              <button class="btn btn-primary" type="submit">
+                Ajukan perubahan email
+              </button>
+            </div>
+          </form>
         </div>
+      </details>
 
-        <div class="field">
-          <label for="spsProfilePhone">Nomor telepon</label>
-          <input id="spsProfilePhone" name="phone"
-            value="${phone}" maxlength="30" autocomplete="tel">
+      <details class="sps-profile-section">
+        <summary>
+          <span class="sps-profile-icon">♧</span>
+          Keamanan akun
+        </summary>
+
+        <div class="sps-profile-content">
+          <form id="spsProfilePasswordForm">
+            <div class="field">
+              <label for="spsOldPassword">Password lama</label>
+              <div class="password-wrap">
+                <input id="spsOldPassword" name="old_password"
+                  type="password" autocomplete="current-password"
+                  required maxlength="72">
+                <button type="button" class="password-toggle"
+                  data-password-toggle data-target="spsOldPassword"
+                  aria-label="Tampilkan password" aria-pressed="false">◉</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="spsNewProfilePassword">Password baru</label>
+              <div class="password-wrap">
+                <input id="spsNewProfilePassword" name="new_password"
+                  type="password" autocomplete="new-password"
+                  minlength="8" maxlength="72" required>
+                <button type="button" class="password-toggle"
+                  data-password-toggle data-target="spsNewProfilePassword"
+                  aria-label="Tampilkan password" aria-pressed="false">◉</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="spsConfirmProfilePassword">
+                Konfirmasi password baru
+              </label>
+              <div class="password-wrap">
+                <input id="spsConfirmProfilePassword"
+                  name="confirm_password" type="password"
+                  autocomplete="new-password" minlength="8"
+                  maxlength="72" required>
+                <button type="button" class="password-toggle"
+                  data-password-toggle
+                  data-target="spsConfirmProfilePassword"
+                  aria-label="Tampilkan password" aria-pressed="false">◉</button>
+              </div>
+            </div>
+
+            <div class="notice warn">
+              Jika lupa password lama, gunakan fitur Lupa Password
+              pada halaman login.
+            </div>
+
+            <div class="modal-actions">
+              <button class="btn btn-primary" type="submit">
+                Ganti password
+              </button>
+            </div>
+          </form>
         </div>
+      </details>
 
-        <div class="field">
-          <label>Hak akses</label>
-          <input value="${role}" disabled>
-        </div>
-
-        <div class="modal-actions">
-          <button class="btn btn-primary" type="submit">
-            Simpan profil
-          </button>
-        </div>
-      </form>
-
-      <hr style="border:0;border-top:1px solid #e7ebf0;margin:22px 0">
-
-      <form id="spsProfileEmailForm">
-        <h3>Alamat email</h3>
-
-        <div class="field">
-          <label for="spsProfileEmail">Email akun</label>
-          <input id="spsProfileEmail" name="email"
-            type="email" value="${email}" maxlength="254"
-            autocomplete="email" required>
-        </div>
-
-        <p class="muted tiny">
-          Supabase dapat meminta konfirmasi melalui email lama dan/atau
-          email baru sebelum perubahan alamat berlaku.
-        </p>
-
-        <div class="modal-actions">
-          <button class="btn btn-primary" type="submit">
-            Ubah email
-          </button>
-        </div>
-      </form>
-
-      <hr style="border:0;border-top:1px solid #e7ebf0;margin:22px 0">
-
-      <form id="spsProfilePasswordForm">
-        <h3>Ganti password</h3>
-
-        <div class="field">
-          <label for="spsOldPassword">Password lama</label>
-          <div class="password-wrap">
-            <input id="spsOldPassword" name="old_password"
-              type="password" autocomplete="current-password"
-              required maxlength="72">
-            <button type="button" class="password-toggle"
-              data-password-toggle data-target="spsOldPassword"
-              aria-label="Tampilkan password" aria-pressed="false">◉</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="spsNewProfilePassword">Password baru</label>
-          <div class="password-wrap">
-            <input id="spsNewProfilePassword" name="new_password"
-              type="password" autocomplete="new-password"
-              minlength="8" maxlength="72" required>
-            <button type="button" class="password-toggle"
-              data-password-toggle data-target="spsNewProfilePassword"
-              aria-label="Tampilkan password" aria-pressed="false">◉</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="spsConfirmProfilePassword">Konfirmasi password baru</label>
-          <div class="password-wrap">
-            <input id="spsConfirmProfilePassword" name="confirm_password"
-              type="password" autocomplete="new-password"
-              minlength="8" maxlength="72" required>
-            <button type="button" class="password-toggle"
-              data-password-toggle data-target="spsConfirmProfilePassword"
-              aria-label="Tampilkan password" aria-pressed="false">◉</button>
-          </div>
-        </div>
-
-        <div class="notice warn" style="margin-top:12px">
-          Jika lupa password lama, keluar dari akun dan gunakan menu
-          "Lupa password?" pada halaman login. Jangan gunakan formulir ini
-          untuk melewati verifikasi password lama.
-        </div>
-
-        <div class="modal-actions">
-          <button class="btn btn-primary" type="submit">
-            Ganti password
-          </button>
-        </div>
-      </form>
-
-      <div class="modal-actions">
+      <div class="sps-profile-footer">
+        <small class="muted">Sesi akun SPS aktif</small>
         <button type="button" class="btn btn-danger"
-          data-action="logout">
-          Keluar dari akun
-        </button>
+          data-action="logout">Keluar</button>
       </div>
     `;
 
     $("#modalTitle").textContent = "Pengaturan profil";
     $("#modalEyebrow").textContent = "AKUN PENGGUNA";
   }
+
 
   async function openProfile() {
     const body = $("#modalBody");
@@ -309,6 +406,7 @@
     await openProfile();
   }
 
+
   async function changeEmail(form) {
     const email = String(new FormData(form).get("email") || "")
       .trim()
@@ -328,17 +426,29 @@
       throw new Error("Email tersebut sudah digunakan pada akun ini.");
     }
 
-    const { error } = await db.auth.updateUser({ email });
+    // Arahkan konfirmasi kembali ke halaman aplikasi SPS.
+    const emailRedirectTo = new URL(window.location.href);
+    emailRedirectTo.search = "";
+    emailRedirectTo.hash = "";
 
-    if (error) throw error;
+    const { error } = await db.auth.updateUser(
+      { email },
+      { emailRedirectTo: emailRedirectTo.toString() },
+    );
+
+    if (error) {
+      throw new Error("Permintaan perubahan email gagal: " + error.message);
+    }
 
     toast(
-      "Permintaan perubahan email dikirim. Ikuti tautan konfirmasi dari Supabase.",
+      "Permintaan perubahan email dikirim. Silakan buka email dan konfirmasi.",
       "success",
     );
 
     await openProfile();
   }
+
+
 
   async function changePassword(form) {
     const values = new FormData(form);
@@ -368,8 +478,6 @@
       throw new Error("Sesi login tidak ditemukan. Silakan login kembali.");
     }
 
-    // Client sementara untuk verifikasi password lama.
-    // Sesi utama aplikasi tidak diganti oleh proses verifikasi ini.
     const verifier = window.supabase.createClient(
       cfg.url,
       cfg.publishableKey,
@@ -383,6 +491,7 @@
     );
 
     let verified = false;
+    let verificationError = null;
 
     try {
       const { data, error } = await verifier.auth.signInWithPassword({
@@ -390,24 +499,45 @@
         password: oldPassword,
       });
 
-      verified = !error && !!data.user?.id &&
-        data.user.id === authData.user.id;
+      if (error) {
+        verificationError = error;
+      } else {
+        verified = !!data.user?.id &&
+          data.user.id === authData.user.id;
+      }
     } finally {
-      await verifier.auth.signOut();
+      // Hanya akhiri sesi client sementara.
+      // Jangan mengakhiri sesi utama pengguna.
+      const { error: cleanupError } =
+        await verifier.auth.signOut({ scope: "local" });
+
+      if (cleanupError) {
+        console.warn("Pembersihan sesi verifikasi:", cleanupError.message);
+      }
     }
 
     if (!verified) {
-      throw new Error("Password lama salah. Password belum diubah.");
+      if (verificationError) {
+        throw new Error(
+          "Verifikasi password lama gagal: " +
+          verificationError.message
+        );
+      }
+
+      throw new Error("Identitas akun tidak cocok. Password belum diubah.");
     }
 
     const { error: updateError } = await db.auth.updateUser({
       password: newPassword,
     });
 
-    if (updateError) throw updateError;
+    if (updateError) {
+      throw new Error(
+        "Supabase menolak perubahan password: " + updateError.message
+      );
+    }
 
     form.reset();
-
     toast("Password berhasil diganti. Sesi akun tetap aktif.");
   }
 
