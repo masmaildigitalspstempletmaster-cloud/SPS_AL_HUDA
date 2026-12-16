@@ -378,9 +378,27 @@
 
             <label class="stf-field stf-full">
               <span>Password awal *</span>
-              <input name="password" type="password" required minlength="8"
-                maxlength="72" autocomplete="new-password"
-                placeholder="Minimal 8 karakter">
+              <div class="password-wrap">
+  <input
+    name="password"
+    id="staffInitialPassword"
+    type="password"
+    required
+    minlength="8"
+    maxlength="72"
+    autocomplete="new-password"
+    placeholder="Minimal 8 karakter"
+  >
+
+  <button
+    type="button"
+    class="password-toggle"
+    data-password-toggle
+    data-target="staffInitialPassword"
+    aria-label="Tampilkan password"
+    aria-pressed="false"
+  >◉</button>
+</div>
               <small>Berikan password awal kepada anggota secara pribadi dan aman.</small>
             </label>
 
