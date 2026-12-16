@@ -816,10 +816,14 @@ async function verifyUsernameRecovery(form) {
       .toLowerCase();
     if (!email) throw new Error("Masukkan email terdaftar.");
     const redirectTo =
-  "https://masmaildigitalspstempletmaster-cloud.github.io/SPS_AL_HUDA/?sps_recovery=1";
-    const { error } = await db.auth.resetPasswordForEmail(email, {
-      redirectTo,
-    });
+  
+const redirectTo = new URL(window.location.href);
+redirectTo.search = "?sps_recovery=1";
+redirectTo.hash = "";
+    
+const { error } = await db.auth.resetPasswordForEmail(email, {
+  redirectTo: redirectTo.toString(),
+});
     if (error) throw error;
     recoveryResult(
       "Jika email terdaftar pada akun SPS, tautan untuk membuat password baru telah dikirim. Periksa kotak masuk dan folder spam.",
