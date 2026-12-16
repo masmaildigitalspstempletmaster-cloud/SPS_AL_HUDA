@@ -224,10 +224,14 @@
                 autocomplete="email" required>
             </div>
 
-            <p class="sps-profile-note">
-              Perubahan email harus dikonfirmasi melalui tautan
-              yang dikirim oleh Supabase.
-            </p>
+<p id="spsEmailChangeNotice"
+   class="sps-profile-note"
+   role="status"
+   aria-live="polite">
+  Perubahan email harus dikonfirmasi melalui tautan
+  yang dikirim oleh Supabase. Email lama tetap digunakan
+  sampai proses konfirmasi selesai.
+</p>
 
             <div class="modal-actions">
               <button class="btn btn-primary" type="submit">
@@ -412,6 +416,15 @@
       .trim()
       .toLowerCase();
 
+    const notice = $("#spsEmailChangeNotice");
+
+    function showEmailNotice(message, type = "info") {
+      if (!notice) return;
+
+      notice.textContent = message;
+      notice.dataset.type = type;
+    }
+
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
       throw new Error("Alamat email tidak valid.");
     }
@@ -419,14 +432,17 @@
     const { data: current, error: currentError } = await db.auth.getUser();
 
     if (currentError || !current.user) {
-      throw new Error("Sesi login tidak ditemukan.");
+      throw new Error("Sesi login tidak ditemukan. Silakan login kembali.");
     }
 
-    if (email === String(current.user.email || "").toLowerCase()) {
-      throw new Error("Email tersebut sudah digunakan pada akun ini.");
+    const currentEmail = String(current.user.email || "")
+      .trim()
+      .toLowerCase();
+
+    if (email === currentEmail) {
+      throw new Error("Email baru sama dengan email akun saat ini.");
     }
 
-    // Arahkan konfirmasi kembali ke halaman aplikasi SPS.
     const emailRedirectTo = new URL(window.location.href);
     emailRedirectTo.search = "";
     emailRedirectTo.hash = "";
@@ -437,15 +453,52 @@
     );
 
     if (error) {
-      throw new Error("Permintaan perubahan email gagal: " + error.message);
+      const errorCode = String(error.code || "").toLowerCase();
+      const errorMessage = String(error.message || "").toLowerCase();
+
+      const emailAlreadyUsed =
+        [
+          "email_exists",
+          "user_already_exists",
+          "identity_already_exists",
+        ].includes(errorCode) ||
+        errorMessage.includes("already registered") ||
+        errorMessage.includes("already exists") ||
+        errorMessage.includes("already in use") ||
+        errorMessage.includes("email address is already");
+
+      if (emailAlreadyUsed) {
+        showEmailNotice(
+          "Email tersebut sudah digunakan oleh akun lain. Gunakan alamat email yang berbeda.",
+          "error",
+        );
+
+        throw new Error(
+          "Email sudah digunakan oleh pengguna lain. Silakan gunakan email berbeda."
+        );
+      }
+
+      showEmailNotice(
+        "Perubahan email gagal diproses. " + error.message,
+        "error",
+      );
+
+      throw new Error(
+        "Gagal mengajukan perubahan email: " + error.message
+      );
     }
 
-    toast(
-      "Permintaan perubahan email dikirim. Silakan buka email dan konfirmasi.",
+    showEmailNotice(
+      "Permintaan perubahan email berhasil dikirim. Periksa email lama dan email baru. Jika Supabase meminta konfirmasi dari keduanya, selesaikan kedua konfirmasi tersebut. Email profil baru akan tampil setelah proses selesai.",
       "success",
     );
 
-    await openProfile();
+    toast(
+      "Permintaan perubahan email dikirim. Selesaikan konfirmasi melalui email.",
+      "success",
+    );
+
+    // Jangan memuat ulang profil sebelum email benar-benar berubah.
   }
 
 
