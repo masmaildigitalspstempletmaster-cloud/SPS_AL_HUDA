@@ -11,6 +11,7 @@
   const db = window.SPS_CORE.db;
   const $ = (selector, root = document) => root.querySelector(selector);
   const LAST_PAGE_KEY = "sps_last_page";
+  const RECOVERY_SESSION_KEY = "sps_recovery_session_user";
   let member = null;
   let institution = null;
   let busy = false;
@@ -596,6 +597,60 @@ function hideRecoveryPanel() {
     result.hidden = false;
   }
 
+  function saveRecoverySessionUser(userId) {
+    if (!userId) return;
+
+    try {
+      sessionStorage.setItem(RECOVERY_SESSION_KEY, userId);
+    } catch (error) {
+      console.warn("Penanda sesi pemulihan tidak dapat disimpan:", error);
+    }
+  }
+
+  function getRecoverySessionUser() {
+    try {
+      return sessionStorage.getItem(RECOVERY_SESSION_KEY);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function clearRecoverySessionUser() {
+    try {
+      sessionStorage.removeItem(RECOVERY_SESSION_KEY);
+    } catch (error) {
+      console.warn("Penanda sesi pemulihan tidak dapat dihapus:", error);
+    }
+  }
+
+  function showInvalidRecoveryLink() {
+    recoveryMode = false;
+    clearRecoverySessionUser();
+
+    showRecoveryPanel("password");
+
+    const forgotForm = $("#spsForgotPasswordForm");
+    if (forgotForm) forgotForm.hidden = true;
+
+    const title = $("#spsRecoveryTitle");
+    if (title) title.textContent = "Tautan pemulihan tidak berlaku";
+
+    recoveryResult(
+      "Tautan pemulihan sudah digunakan, tidak valid, atau telah kedaluwarsa. Silakan kembali ke halaman login dan minta tautan pemulihan yang baru.",
+      "error"
+    );
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("sps_recovery");
+    url.hash = "";
+
+    window.history.replaceState(
+      {},
+      document.title,
+      url.pathname + url.search
+    );
+  }
+
   function prepareForm() {
     const label = $('label[for="username"]');
     const input = $("#username");
@@ -864,30 +919,65 @@ async function requestPasswordReset(form) {
     const values = new FormData(form);
     const password = String(values.get("password") || "");
     const confirmation = String(values.get("confirm_password") || "");
-    if (password.length < 8 || password.length > 72)
+
+    if (password.length < 8 || password.length > 72) {
       throw new Error("Password harus terdiri dari 8–72 karakter.");
-    if (password !== confirmation)
+    }
+
+    if (password !== confirmation) {
       throw new Error("Konfirmasi password tidak sama.");
+    }
+
     if (!recoveryMode) {
-  throw new Error(
-    "Sesi pemulihan tidak valid. Silakan minta tautan reset password yang baru."
-  );}
+      throw new Error(
+        "Sesi pemulihan tidak valid. Silakan minta tautan reset password yang baru."
+      );
+    }
+
+    const { data, error: sessionError } = await db.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const sessionUser = data.session?.user;
+    const recoveryUserId = getRecoverySessionUser();
+
+    if (
+      !sessionUser ||
+      !sessionUser.id ||
+      !recoveryUserId ||
+      recoveryUserId !== sessionUser.id
+    ) {
+      throw new Error(
+        "Tautan pemulihan sudah digunakan, tidak valid, atau telah kedaluwarsa. Silakan minta tautan baru."
+      );
+    }
+
     const { error } = await db.auth.updateUser({ password });
+
     if (error) throw error;
-    await db.auth.signOut();
+
+    clearRecoverySessionUser();
     recoveryMode = false;
+
+    await db.auth.signOut();
+
     showRecoveryPanel("password");
+
     $("#spsNewPasswordForm").hidden = true;
+
     recoveryResult(
       "Password berhasil diperbarui. Silakan login menggunakan username dan password baru.",
       "success"
     );
+
     const url = new URL(window.location.href);
     url.searchParams.delete("sps_recovery");
+    url.hash = "";
+
     window.history.replaceState(
       {},
       document.title,
-      url.pathname + url.search + url.hash
+      url.pathname + url.search
     );
   }
 
@@ -1066,11 +1156,17 @@ async function requestPasswordReset(form) {
   db.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") {
       recoveryMode = true;
+      saveRecoverySessionUser(session?.user?.id);
       showRecoveryPanel("new-password");
       finishBoot();
       return;
     }
-    if (event === "SIGNED_OUT" && !session) showLoginScreen();
+
+    if (event === "SIGNED_OUT" && !session) {
+      recoveryMode = false;
+      clearRecoverySessionUser();
+      showLoginScreen();
+    }
   });
 
   prepareForm();
@@ -1078,22 +1174,55 @@ async function requestPasswordReset(form) {
   (async () => {
     try {
       const { data, error } = await db.auth.getSession();
+
       if (error) throw error;
+
+      const recoveryRequested = new URLSearchParams(
+        window.location.search
+      ).has("sps_recovery");
+
       if (data.session?.user) {
-        if (new URLSearchParams(window.location.search).has("sps_recovery")) {
-          showRecoveryPanel("new-password");
+        if (recoveryRequested) {
+          const recoveryUserId = getRecoverySessionUser();
+
+          if (recoveryUserId === data.session.user.id) {
+            recoveryMode = true;
+            showRecoveryPanel("new-password");
+          } else {
+            showInvalidRecoveryLink();
+          }
+
           finishBoot();
           return;
         }
+
+        clearRecoverySessionUser();
+
         await loadMember(data.session.user);
         enterApp();
       } else {
+        if (recoveryRequested) {
+          showInvalidRecoveryLink();
+        } else {
+          clearRecoverySessionUser();
+        }
+
         finishBoot();
       }
     } catch (error) {
       console.error("Pemulihan sesi:", error);
+
+      const recoveryRequested = new URLSearchParams(
+        window.location.search
+      ).has("sps_recovery");
+
+      if (recoveryRequested) {
+        showInvalidRecoveryLink();
+      } else {
+        status(error.message || "Sesi tidak dapat dipulihkan.", "error");
+      }
+
       finishBoot();
-      status(error.message || "Sesi tidak dapat dipulihkan.", "error");
     }
   })();
 })();
