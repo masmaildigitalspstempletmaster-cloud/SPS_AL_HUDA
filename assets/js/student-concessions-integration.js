@@ -46,11 +46,11 @@
     if (shared.role !== "admin") {
       throw new Error("Hanya Admin yang dapat mengelola keringanan.");
     }
-
     ctx = {
-      userId: shared.userId,
-      institutionId: shared.institutionId
-    };
+  userId: shared.userId,
+  institutionId: shared.institutionId,
+  role: shared.role
+};
   }
 
   async function loadData(studentId) {
