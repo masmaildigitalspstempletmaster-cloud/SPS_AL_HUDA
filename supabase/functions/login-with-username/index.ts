@@ -1,9 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const allowedOrigin = "https://masmaildigitalspstempletmaster-cloud.github.io";
+const allowedOrigin = Deno.env.get("FRONTEND_ORIGIN") || "";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": allowedOrigin,
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
   "Content-Type": "application/json; charset=utf-8",
@@ -25,10 +27,26 @@ function namedKey(variableName: string): string | null {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.headers.get("Origin") && req.headers.get("Origin") !== allowedOrigin) {
-    return json({ success: false, error: "Origin tidak diizinkan." }, 403);
-  }
+  
+if (!allowedOrigin) {
+  return json(
+    { success: false, error: "Origin frontend belum dikonfigurasi." },
+    500
+  );
+}
+
+const origin = req.headers.get("Origin");
+
+if (origin && origin !== allowedOrigin) {
+  return json(
+    { success: false, error: "Origin tidak diizinkan." },
+    403
+  );
+}
+
+if (req.method === "OPTIONS") {
+  return new Response("ok", { headers: corsHeaders });
+}
   if (req.method !== "POST") return json({ success: false, error: "Metode tidak didukung." }, 405);
 
   try {
