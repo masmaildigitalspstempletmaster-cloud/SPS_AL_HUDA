@@ -809,27 +809,32 @@ async function verifyUsernameRecovery(form) {
   result.hidden = false;
 }
 
-
-  async function requestPasswordReset(form) {
-    const email = String(new FormData(form).get("email") || "")
-      .trim()
-      .toLowerCase();
-    if (!email) throw new Error("Masukkan email terdaftar.");
-    const redirectTo =
   
-const redirectTo = new URL(window.location.href);
-redirectTo.search = "?sps_recovery=1";
-redirectTo.hash = "";
-    
-const { error } = await db.auth.resetPasswordForEmail(email, {
-  redirectTo: redirectTo.toString(),
-});
-    if (error) throw error;
-    recoveryResult(
-      "Jika email terdaftar pada akun SPS, tautan untuk membuat password baru telah dikirim. Periksa kotak masuk dan folder spam.",
-      "success"
-    );
+async function requestPasswordReset(form) {
+  const email = String(new FormData(form).get("email") || "")
+    .trim()
+    .toLowerCase();
+
+  if (!email) {
+    throw new Error("Masukkan email terdaftar.");
   }
+
+  const redirectTo = new URL(window.location.href);
+  redirectTo.search = "?sps_recovery=1";
+  redirectTo.hash = "";
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: redirectTo.toString(),
+  });
+
+  if (error) throw error;
+
+  recoveryResult(
+    "Jika email terdaftar pada akun SPS, tautan untuk membuat password baru telah dikirim. Periksa kotak masuk dan folder spam.",
+    "success"
+  );
+}
+
 
   async function updateRecoveredPassword(form) {
     const values = new FormData(form);
