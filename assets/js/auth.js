@@ -9,6 +9,13 @@
   }
 
   const db = window.SPS_CORE.db;
+  const expectedRole = window.SPS_ACCESS_ROLE;
+
+if (!expectedRole) {
+  document.body.classList.remove("sps-auth-booting");
+  console.error("Halaman akses SPS belum dipilih.");
+  return;
+}
   const $ = (selector, root = document) => root.querySelector(selector);
   const LAST_PAGE_KEY = "sps_last_page";
   const RECOVERY_SESSION_KEY = "sps_recovery_session_user";
@@ -744,14 +751,26 @@ function hideRecoveryPanel() {
 
     if (membershipError) throw membershipError;
     if (!memberships || memberships.length !== 1) {
-      await db.auth.signOut();
+      await db.auth.signOut({
+  scope: "local"
+});
       throw new Error(
         "Keanggotaan lembaga aktif tidak ditemukan atau tidak valid. Hubungi administrator."
       );
     }
     const membership = memberships[0];
+    if (membership.role !== expectedRole) {
+  await db.auth.signOut({ scope: "local" });
+
+  throw new Error(
+    `Halaman ini khusus untuk ${expectedRole}. ` +
+    `Akun yang digunakan memiliki akses ${membership.role}.`
+  );
+}
     if (!["admin", "pimpinan", "petugas"].includes(membership.role)) {
-      await db.auth.signOut();
+      await db.auth.signOut({
+  scope: "local"
+});
       throw new Error("Role akun tidak dikenali.");
     }
     const { data: institutionData, error: institutionError } = await db
@@ -845,7 +864,9 @@ async function verifyUsernameRecovery(form) {
     .eq("user_id", data.user.id);
 
   if (memberError) {
-    await db.auth.signOut();
+    await db.auth.signOut({
+  scope: "local"
+});
     throw memberError;
   }
 
@@ -857,7 +878,9 @@ async function verifyUsernameRecovery(form) {
     ),
   ];
 
-  await db.auth.signOut();
+  await db.auth.signOut({
+  scope: "local"
+});
   recoveryMode = false;
 
   $("#spsVerifyUsernameForm").hidden = true;
@@ -898,9 +921,12 @@ async function requestPasswordReset(form) {
     throw new Error("Masukkan email terdaftar.");
   }
 
-  const redirectTo = new URL(window.location.href);
-  redirectTo.search = "?sps_recovery=1";
-  redirectTo.hash = "";
+const redirectTo = new URL(window.location.href);
+
+redirectTo.searchParams.set("akses", expectedRole);
+redirectTo.searchParams.set("sps_recovery", "1");
+
+redirectTo.hash = "";
 
   const { error } = await db.auth.resetPasswordForEmail(email, {
     redirectTo: redirectTo.toString(),
@@ -959,7 +985,9 @@ async function requestPasswordReset(form) {
     clearRecoverySessionUser();
     recoveryMode = false;
 
-    await db.auth.signOut();
+    await db.auth.signOut({
+  scope: "local"
+});
 
     showRecoveryPanel("password");
 
@@ -1027,7 +1055,9 @@ async function requestPasswordReset(form) {
     const button = document.querySelector('[data-action="logout"]');
     if (button) button.disabled = true;
     try {
-      const { error } = await db.auth.signOut();
+      const { error } = await db.auth.signOut({
+  scope: "local"
+});
       if (error) throw error;
       showLoginScreen();
       status("Kamu berhasil logout dari aplikasi.", "success");
@@ -1080,9 +1110,10 @@ async function requestPasswordReset(form) {
         } catch (error) {
           console.error("Login gagal:", error);
           status(
-            "Username atau password salah, atau akun tidak aktif.",
-            "error"
-          );
+  error.message ||
+  "Username atau password salah, atau akun tidak aktif.",
+  "error"
+);
         } finally {
           setBusy(false, button);
         }
