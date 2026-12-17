@@ -8,15 +8,12 @@
     return;
   }
 
-  const db = window.SPS_CORE.db;
-  const expectedRole = window.SPS_ACCESS_ROLE;
+const db = window.SPS_CORE.db;
+const expectedRole = window.SPS_ACCESS_ROLE;
 
-if (!expectedRole) {
-  document.body.classList.remove("sps-auth-booting");
-  console.error("Halaman akses SPS belum dipilih.");
-  return;
-}
-  const $ = (selector, root = document) => root.querySelector(selector);
+// Halaman login boleh dibuka tanpa memilih role.
+// Pemeriksaan role tetap dilakukan ketika pengguna menekan tombol Masuk.
+const $ = (selector, root = document) => root.querySelector(selector);
   const LAST_PAGE_KEY = "sps_last_page";
   const RECOVERY_SESSION_KEY = "sps_recovery_session_user";
   let member = null;
@@ -1100,6 +1097,16 @@ redirectTo.hash = "";
 
 if (!selectedRole) {
   status("Silakan pilih hak akses terlebih dahulu.", "error");
+  return;
+}
+
+if (!["admin", "pimpinan", "petugas"].includes(selectedRole)) {
+  status("Pilihan hak akses tidak valid.", "error");
+  return;
+}
+
+if (selectedRole !== expectedRole) {
+  status("Hak akses belum sesuai. Silakan pilih kembali.", "error");
   return;
 }
 
