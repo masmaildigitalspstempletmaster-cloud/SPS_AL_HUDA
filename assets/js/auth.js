@@ -1063,8 +1063,20 @@ redirectTo.hash = "";
     clearStatus();
     $("#toastRegion")?.replaceChildren();
     try {
-      sessionStorage.removeItem(LAST_PAGE_KEY);
-    } catch (_) {}
+  sessionStorage.removeItem(LAST_PAGE_KEY);
+
+  // Hapus halaman sebelumnya ketika pengguna logout.
+  const url = new URL(window.location.href);
+  url.searchParams.delete("halaman");
+
+  window.history.replaceState(
+    window.history.state,
+    document.title,
+    url.pathname + url.search + url.hash
+  );
+} catch (error) {
+  console.warn("Gagal membersihkan halaman terakhir:", error);
+}
     document.body.style.overflow = "";
   }
 
