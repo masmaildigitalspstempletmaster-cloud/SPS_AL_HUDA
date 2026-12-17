@@ -673,14 +673,34 @@ function hideRecoveryPanel() {
     ensureRecoveryUI();
   }
 
+
   function saveLastPage(page) {
-    if (!member || !allowedPages[member.role]?.includes(page)) return;
+    if (!member || !allowedPages[member.role]?.includes(page)) {
+      return;
+    }
+
+    // Samakan nama halaman transaksi.
+    if (page === "transactions") {
+      page = "paymentHistory";
+    }
+
     try {
       sessionStorage.setItem(LAST_PAGE_KEY, page);
     } catch (error) {
       console.warn("Gagal menyimpan halaman terakhir:", error);
     }
+
+    // Simpan juga ke URL agar bisa dipulihkan saat refresh.
+    const url = new URL(window.location.href);
+    url.searchParams.set("halaman", page);
+
+    window.history.replaceState(
+      window.history.state,
+      document.title,
+      url.pathname + url.search + url.hash
+    );
   }
+
 
   function applyIdentity() {
     if (!member || !institution) return;
