@@ -1096,6 +1096,17 @@ redirectTo.hash = "";
         event.preventDefault();
         event.stopImmediatePropagation();
         if (busy) return;
+        const selectedRole = $("#spsRoleSelect")?.value;
+
+if (!selectedRole) {
+  status("Silakan pilih hak akses terlebih dahulu.", "error");
+  return;
+}
+
+if (!expectedRole || selectedRole !== expectedRole) {
+  status("Hak akses tidak sesuai. Silakan pilih kembali.", "error");
+  return;
+}
         const username = $("#username")?.value.trim();
         const password = $("#password")?.value;
         if (!username || !password) {
