@@ -1093,22 +1093,30 @@ redirectTo.hash = "";
         event.preventDefault();
         event.stopImmediatePropagation();
         if (busy) return;
-        const selectedRole = $("#spsRoleSelect")?.value;
+        
+const selectedRole = $("#spsRoleSelect")?.value;
 
+// Pastikan pengguna sudah memilih role.
 if (!selectedRole) {
   status("Silakan pilih hak akses terlebih dahulu.", "error");
   return;
 }
 
+// Pastikan role termasuk role resmi SPS.
 if (!["admin", "pimpinan", "petugas"].includes(selectedRole)) {
   status("Pilihan hak akses tidak valid.", "error");
   return;
 }
 
-if (selectedRole !== expectedRole) {
-  status("Hak akses belum sesuai. Silakan pilih kembali.", "error");
+// Pastikan role URL sama dengan pilihan dropdown.
+if (!expectedRole || selectedRole !== expectedRole) {
+  status(
+    "Hak akses belum sesuai dengan sesi halaman. Silakan pilih kembali.",
+    "error"
+  );
   return;
 }
+
 
 if (!expectedRole || selectedRole !== expectedRole) {
   status("Hak akses tidak sesuai. Silakan pilih kembali.", "error");
