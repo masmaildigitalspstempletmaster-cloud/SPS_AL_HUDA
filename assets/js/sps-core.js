@@ -15,10 +15,19 @@
   }
 
   // Satu client untuk seluruh aplikasi.
-  const db = window.supabase.createClient(
-    config.url,
-    config.publishableKey
-  );
+  const accessRole = window.SPS_ACCESS_ROLE;
+
+const db = window.supabase.createClient(
+  config.url,
+  config.publishableKey,
+  {
+    auth: {
+      storageKey: `sps-auth-${accessRole || "unselected"}`,
+      persistSession: true,
+      autoRefreshToken: true
+    }
+  }
+);
 
   let sessionCache = null;
   let sessionReady = false;
