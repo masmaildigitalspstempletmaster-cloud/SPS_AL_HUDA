@@ -8,60 +8,49 @@
     petugas: "Petugas Pembayaran"
   };
 
+  const form = document.querySelector("#loginForm");
+  if (!form) return;
+
   const params = new URLSearchParams(location.search);
-  const role = params.get("akses");
+  const currentRole = params.get("akses");
 
-  window.SPS_ACCESS_ROLE = Object.hasOwn(roles, role)
-    ? role
-    : null;
+  const select = document.createElement("select");
+  select.id = "spsRoleSelect";
+  select.name = "role";
+  select.required = true;
+  select.autocomplete = "off";
 
-  function renderAccessContext() {
-    const wrap = document.querySelector(
-      "#loginScreen .login-form-wrap"
+  select.innerHTML = `
+    <option value="">Pilih hak akses</option>
+    ${Object.entries(roles).map(([value, label]) =>
+      `<option value="${value}">${label}</option>`
+    ).join("")}
+  `;
+
+  if (Object.hasOwn(roles, currentRole)) {
+    select.value = currentRole;
+  }
+
+  const label = document.createElement("label");
+  label.htmlFor = "spsRoleSelect";
+  label.textContent = "Hak Akses";
+
+  const button = form.querySelector('button[type="submit"]');
+
+  form.insertBefore(label, button);
+  form.insertBefore(select, button);
+
+  select.addEventListener("change", () => {
+    const role = select.value;
+
+    if (!Object.hasOwn(roles, role)) return;
+
+    const url = new URL(location.href);
+    url.searchParams.set("akses", role);
+
+    // Tetap pada tab yang sama.
+    location.replace(
+      url.pathname + url.search + url.hash
     );
-
-    if (!wrap || document.querySelector("#spsAccessContext")) return;
-
-    const panel = document.createElement("section");
-    panel.id = "spsAccessContext";
-    panel.className = "sps-access-context";
-
-    const links = Object.entries(roles).map(([key, label]) => `
-      <a href="?akses=${key}" target="_blank" rel="noopener">
-        <span>${label}</span>
-        <span>↗</span>
-      </a>
-    `).join("");
-
-    if (window.SPS_ACCESS_ROLE) {
-      panel.innerHTML = `
-        <div class="sps-access-current">
-          <small>HALAMAN PENGUJIAN AKSES</small>
-          <strong>${roles[role]}</strong>
-          <span>Login hanya menerima akun dengan hak akses ini.</span>
-        </div>
-        <details>
-          <summary>Buka halaman akses lainnya</summary>
-          <div class="sps-access-links">${links}</div>
-        </details>
-      `;
-    } else {
-      panel.innerHTML = `
-        <div class="sps-access-current">
-          <small>PILIH HALAMAN PENGUJIAN</small>
-          <strong>Selamat datang di SPS</strong>
-          <span>Pilih salah satu akses untuk membuka halaman login.</span>
-        </div>
-        <div class="sps-access-links">${links}</div>
-      `;
-    }
-
-    wrap.insertBefore(panel, document.querySelector("#loginForm"));
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", renderAccessContext);
-  } else {
-    renderAccessContext();
-  }
+  });
 })();
