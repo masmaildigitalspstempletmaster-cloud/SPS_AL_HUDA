@@ -46,6 +46,29 @@
     audit: "Riwayat Aktivitas"
   };
 
+  // Menyimpan halaman aktif ke sessionStorage dan URL.
+  function saveCurrentPage(page) {
+    if (!Object.prototype.hasOwnProperty.call(pageNames, page)) {
+      return;
+    }
+
+    try {
+      sessionStorage.setItem("sps_last_page", page);
+    } catch (error) {
+      console.warn("Gagal menyimpan halaman:", error);
+    }
+
+    // Simpan nama halaman pada alamat browser.
+    const url = new URL(window.location.href);
+    url.searchParams.set("halaman", page);
+
+    window.history.replaceState(
+      window.history.state,
+      document.title,
+      url.pathname + url.search + url.hash
+    );
+  }
+
   function showPageLoading(page) {
     const content = $("#pageContent");
     if (!content) return;
@@ -88,16 +111,33 @@
       petugas: ["dashboard", "students", "transactions", "paymentEntry", "paymentHistory"]
     };
 
-    let savedPage = null;
-    try {
-      savedPage = sessionStorage.getItem("sps_last_page");
-    } catch (error) {
-      console.warn("Tidak dapat membaca halaman terakhir:", error);
+
+    // 1. Prioritaskan halaman yang tersimpan pada URL.
+    const params = new URLSearchParams(window.location.search);
+    let savedPage = params.get("halaman");
+
+    // 2. Jika URL belum memiliki halaman, baca sessionStorage.
+    if (!savedPage) {
+      try {
+        savedPage = sessionStorage.getItem("sps_last_page");
+      } catch (error) {
+        console.warn("Tidak dapat membaca halaman terakhir:", error);
+      }
     }
 
-    // ID menu lama "transactions" sekarang ditangani oleh modul riwayat pembayaran.
-    if (savedPage === "transactions") savedPage = "paymentHistory";
-    state.page = allowedPages[role].includes(savedPage) ? savedPage : "dashboard";
+    // 3. Sesuaikan ID menu transaksi lama.
+    if (savedPage === "transactions") {
+      savedPage = "paymentHistory";
+    }
+
+    // 4. Pastikan halaman sesuai dengan hak akses.
+    state.page = allowedPages[role].includes(savedPage)
+      ? savedPage
+      : "dashboard";
+
+    // 5. Simpan kembali halaman yang sudah divalidasi.
+    saveCurrentPage(state.page);
+
 
     const nav = $("#mainNav");
     if (nav) {
@@ -124,13 +164,17 @@
     announcePage(state.page);
   }
 
-  
-  // Simpan halaman dari fase capture agar tetap tercatat
-  // sebelum listener modul fitur menghentikan event klik.
-  document.addEventListener("click", event => {
-    const target = event.target.closest(
+  // Menangkap klik menu sebelum modul fitur memproses navigasi.
+  // Window capture dijalankan sebelum listener pada document.
+  window.addEventListener("click", event => {
+    const clicked = event.target instanceof Element
+      ? event.target
+      : event.target?.parentElement;
+
+    const target = clicked?.closest(
       "#mainNav [data-page], [data-pay-nav], " +
-      "#billsNavigation, #financeNavigation, #reportsNavigation, #auditNavigation"
+      "#billsNavigation, #financeNavigation, " +
+      "#reportsNavigation, #auditNavigation"
     );
 
     if (!target) return;
@@ -144,18 +188,13 @@
     else if (target.id === "paymentEntryNavigation") page = "paymentEntry";
     else if (target.id === "paymentHistoryNavigation") page = "paymentHistory";
 
-    // Menu transaksi lama membuka Riwayat Transaksi.
-    if (page === "transactions") page = "paymentHistory";
-
-    if (!pageNames[page]) return;
-
-    try {
-      sessionStorage.setItem("sps_last_page", page);
-    } catch (error) {
-      console.warn("Gagal menyimpan halaman terakhir:", error);
+    // Menu transaksi lama diarahkan ke Riwayat Transaksi.
+    if (page === "transactions") {
+      page = "paymentHistory";
     }
-  }, true);
 
+    saveCurrentPage(page);
+  }, true);
 
   document.addEventListener("click", event => {
     const nav = event.target.closest("#mainNav [data-page]");
@@ -169,7 +208,7 @@
       updateNavigation(page);
 
       try {
-        sessionStorage.setItem("sps_last_page", page);
+        saveCurrentPage(page);
       } catch (error) {
         console.warn("Tidak dapat menyimpan halaman terakhir:", error);
       }
