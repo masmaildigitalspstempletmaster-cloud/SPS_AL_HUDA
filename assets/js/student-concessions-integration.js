@@ -97,23 +97,42 @@ function activeStudentName() {
     concessions = concessionsResult.data || [];
   }
 
-  function typeLabel(type) {
-    return ({
-      special_amount: "Nominal khusus",
-      discount: "Diskon",
-      scholarship: "Beasiswa",
-      exemption: "Pembebasan 100%"
-    })[type] || type;
+  
+function typeLabel(type) {
+  return ({
+    special_amount: "Nominal khusus",
+    discount: "Diskon nominal",
+    scholarship: "Beasiswa nominal",
+    discount_percentage: "Diskon persentase",
+    scholarship_percentage: "Beasiswa persentase",
+    exemption: "Pembebasan proporsional"
+  })[type] || type;
+}
+
+
+  
+function amountLabel(item) {
+  const standard = Number(item.payment_types?.amount || 0);
+  const value = Number(item.concession_value || 0);
+
+  if (item.concession_type === "exemption") {
+    return "Pembebasan 100% selama masa berlaku";
   }
 
-  function amountLabel(item) {
-    const standard = Number(item.payment_types?.amount || 0);
-    const value = Number(item.concession_value || 0);
-
-    if (item.concession_type === "exemption") return "Rp0 — bebas 100%";
-    if (item.concession_type === "special_amount") return rupiah(value);
-    return `${rupiah(Math.max(0, standard - value))} (potongan ${rupiah(value)})`;
+  if (item.concession_type === "special_amount") {
+    return `Nominal akhir bulanan ${rupiah(value)} sebelum prorata`;
   }
+
+  if (
+    ["discount_percentage", "scholarship_percentage"]
+      .includes(item.concession_type)
+  ) {
+    return `${value}% dari ${rupiah(standard)} sebelum prorata`;
+  }
+
+  return `${rupiah(value)} potongan bulanan sebelum prorata`;
+}
+
 
   function renderList() {
     if (!concessions.length) {
@@ -190,18 +209,22 @@ function activeStudentName() {
               <label class="sc-field">
                 <span>Jenis keringanan *</span>
                 <select name="concession_type" id="scType" required>
-                  <option value="">Pilih jenis keringanan</option>
-                  <option value="special_amount">Nominal khusus</option>
-                  <option value="discount">Diskon nominal</option>
-                  <option value="scholarship">Beasiswa</option>
-                  <option value="exemption">Pembebasan 100%</option>
+                  
+<option value="">Pilih jenis keringanan</option>
+<option value="special_amount">Nominal khusus</option>
+<option value="discount">Diskon nominal</option>
+<option value="scholarship">Beasiswa nominal</option>
+<option value="discount_percentage">Diskon persentase</option>
+<option value="scholarship_percentage">Beasiswa persentase</option>
+<option value="exemption">Pembebasan proporsional</option>
+
                 </select>
               </label>
 
               <label class="sc-field">
                 <span id="scValueLabel">Nominal keringanan *</span>
                 <input name="concession_value" id="scValue" type="number"
-                  min="0" step="1" required placeholder="Masukkan nominal">
+                  min="0" step="0.01" required placeholder="Masukkan nominal">
                 <small id="scValueHelp">Pilih jenis pembayaran dan keringanan terlebih dahulu.</small>
               </label>
 
@@ -242,42 +265,59 @@ function activeStudentName() {
     document.body.append(modal);
   }
 
-  function updateValueHelp() {
-    const type = $("#scType");
-    const payment = $("#scPaymentType");
-    const value = $("#scValue");
-    const label = $("#scValueLabel");
-    const help = $("#scValueHelp");
+  
+function updateValueHelp() {
+  const type = $("#scType");
+  const payment = $("#scPaymentType");
+  const value = $("#scValue");
+  const label = $("#scValueLabel");
+  const help = $("#scValueHelp");
 
-    if (!type || !payment || !value) return;
+  if (!type || !payment || !value) return;
 
-    const selected = payment.selectedOptions[0];
-    const standard = Number(selected?.dataset.amount || 0);
-    const kind = type.value;
+  const selected = payment.selectedOptions[0];
+  const standard = Number(selected?.dataset.amount || 0);
+  const kind = type.value;
 
-    value.disabled = kind === "exemption";
-    value.required = kind !== "exemption";
+  value.disabled = kind === "exemption";
+  value.required = kind !== "exemption";
+  value.removeAttribute("max");
 
-    if (kind === "exemption") {
-      value.value = "0";
-      label.textContent = "Nominal";
-      help.textContent = "Pembebasan 100% menggunakan nominal Rp0.";
-    } else if (kind === "special_amount") {
-      value.value = "";
-      value.max = String(standard);
-      label.textContent = "Nominal akhir yang harus dibayar *";
-      help.textContent = `Nominal harus lebih dari Rp0 dan maksimal ${rupiah(standard)}.`;
-    } else if (kind === "discount" || kind === "scholarship") {
-      value.value = "";
-      value.max = String(Math.max(0, standard - 1));
-      label.textContent = "Nominal potongan *";
-      help.textContent = `Potongan harus kurang dari nominal standar ${rupiah(standard)}.`;
-    } else {
-      value.value = "";
-      label.textContent = "Nominal keringanan *";
-      help.textContent = "Pilih jenis keringanan.";
-    }
+  if (kind === "exemption") {
+    value.value = "0";
+    label.textContent = "Nominal";
+    help.textContent =
+      "Pembebasan mengikuti jumlah hari berlaku. Jika sebagian bulan, tagihan tetap memiliki sisa pembayaran.";
+  } else if (kind === "special_amount") {
+    value.value = "";
+    value.max = String(standard);
+    label.textContent = "Nominal akhir bulanan *";
+    help.textContent =
+      `Nominal lebih dari Rp0 dan maksimal ${rupiah(standard)}. Dihitung proporsional untuk masa berlaku sebagian bulan.`;
+  } else if (
+    kind === "discount" ||
+    kind === "scholarship"
+  ) {
+    value.value = "";
+    value.max = String(Math.max(0, standard - 1));
+    label.textContent = "Potongan nominal bulanan *";
+    help.textContent =
+      `Potongan bulanan harus kurang dari ${rupiah(standard)}.`;
+  } else if (
+    kind === "discount_percentage" ||
+    kind === "scholarship_percentage"
+  ) {
+    value.value = "";
+    value.max = "100";
+    label.textContent = "Persentase keringanan *";
+    help.textContent =
+      "Masukkan persentase lebih dari 0 sampai maksimal 100%.";
+  } else {
+    value.value = "";
+    label.textContent = "Nominal keringanan *";
+    help.textContent = "Pilih jenis keringanan.";
   }
+}
 
   async function saveForm(form, studentId) {
     if (busy) return;
@@ -303,11 +343,29 @@ function activeStudentName() {
       return;
     }
 
-    if (["discount", "scholarship"].includes(kind) &&
-        !(value > 0 && value < standard)) {
-      toast("Nominal potongan harus lebih dari Rp0 dan kurang dari nominal standar.", "error");
-      return;
-    }
+    
+if (
+  ["discount", "scholarship"].includes(kind) &&
+  !(value > 0 && value < standard)
+) {
+  toast(
+    "Nominal potongan harus lebih dari Rp0 dan kurang dari nominal standar.",
+    "error"
+  );
+  return;
+}
+
+if (
+  ["discount_percentage", "scholarship_percentage"].includes(kind) &&
+  !(value > 0 && value <= 100)
+) {
+  toast(
+    "Persentase harus lebih dari 0 dan maksimal 100%.",
+    "error"
+  );
+  return;
+}
+
 
     if (kind === "exemption" && value !== 0) {
       toast("Pembebasan 100% harus menggunakan nominal Rp0.", "error");
@@ -324,9 +382,35 @@ function activeStudentName() {
       return;
     }
 
-    const duplicate = concessions.some(x =>
-      x.is_active && x.payment_type_id === paymentTypeId
-    );
+    
+const duplicate = concessions.some(x => {
+  if (
+    !x.is_active ||
+    x.payment_type_id !== paymentTypeId
+  ) {
+    return false;
+  }
+
+  const existingStart = x.valid_from;
+  const existingEnd = x.valid_until || "9999-12-31";
+
+  const newStart = validFrom;
+  const newEnd = validUntil || "9999-12-31";
+
+  return (
+    existingStart <= newEnd &&
+    existingEnd >= newStart
+  );
+});
+
+if (duplicate) {
+  toast(
+    "Masa berlaku bertumpang tindih dengan aturan keringanan aktif lainnya.",
+    "error"
+  );
+  return;
+}
+
 
     if (duplicate) {
       toast("Masih ada aturan aktif untuk jenis pembayaran ini. Nonaktifkan aturan lama terlebih dahulu.", "error");
