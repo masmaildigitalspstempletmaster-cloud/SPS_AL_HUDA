@@ -124,6 +124,39 @@
     announcePage(state.page);
   }
 
+  
+  // Simpan halaman dari fase capture agar tetap tercatat
+  // sebelum listener modul fitur menghentikan event klik.
+  document.addEventListener("click", event => {
+    const target = event.target.closest(
+      "#mainNav [data-page], [data-pay-nav], " +
+      "#billsNavigation, #financeNavigation, #reportsNavigation, #auditNavigation"
+    );
+
+    if (!target) return;
+
+    let page = target.dataset.page || "";
+
+    if (target.id === "billsNavigation") page = "bills";
+    else if (target.id === "financeNavigation") page = "finance";
+    else if (target.id === "reportsNavigation") page = "reports";
+    else if (target.id === "auditNavigation") page = "audit";
+    else if (target.id === "paymentEntryNavigation") page = "paymentEntry";
+    else if (target.id === "paymentHistoryNavigation") page = "paymentHistory";
+
+    // Menu transaksi lama membuka Riwayat Transaksi.
+    if (page === "transactions") page = "paymentHistory";
+
+    if (!pageNames[page]) return;
+
+    try {
+      sessionStorage.setItem("sps_last_page", page);
+    } catch (error) {
+      console.warn("Gagal menyimpan halaman terakhir:", error);
+    }
+  }, true);
+
+
   document.addEventListener("click", event => {
     const nav = event.target.closest("#mainNav [data-page]");
     if (nav && state.role) {
