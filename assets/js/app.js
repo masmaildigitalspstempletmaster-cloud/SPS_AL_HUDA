@@ -10,6 +10,7 @@
     pimpinan: [
       ["dashboard", "▦", "Dashboard"],
       ["students", "♙", "Data Santri"],
+      ["concessions", "◈", "Daftar Keringanan"],
       ["staff", "♧", "Tim Pembayaran"],
       ["transactions", "▤", "Transaksi"],
       ["reports", "▥", "Laporan Keuangan"]
@@ -19,6 +20,7 @@
       ["students", "♙", "Data Santri"],
       ["staff", "♧", "Tim Pembayaran"],
       ["paymentTypes", "◈", "Jenis Pembayaran"],
+      ["concessions", "◈", "Daftar Keringanan"],
       ["transactions", "▤", "Riwayat Transaksi"],
       ["finance", "↗", "Pemasukan & Pengeluaran"],
       ["reports", "▥", "Laporan"],
@@ -43,7 +45,8 @@
     finance: "Pemasukan & Pengeluaran",
     reports: "Laporan",
     settings: "Pengaturan",
-    audit: "Riwayat Aktivitas"
+    audit: "Riwayat Aktivitas",
+    concessions: "Daftar Keringanan"
   };
 
   // Menyimpan halaman aktif ke sessionStorage dan URL.
@@ -106,8 +109,8 @@
     state.role = role;
 
     const allowedPages = {
-      admin: ["dashboard", "students", "staff", "paymentTypes", "bills", "transactions", "paymentHistory", "finance", "reports", "settings", "audit"],
-      pimpinan: ["dashboard", "students", "staff", "bills", "transactions", "paymentHistory", "finance", "reports", "audit"],
+      admin: ["dashboard", "students", "concessions" ,"staff", "paymentTypes", "bills", "transactions", "paymentHistory", "finance", "reports", "settings", "audit"],
+      pimpinan: ["dashboard", "students", "concessions" ,"staff", "bills", "transactions", "paymentHistory", "finance", "reports", "audit"],
       petugas: ["dashboard", "students", "transactions", "paymentEntry", "paymentHistory"]
     };
 
