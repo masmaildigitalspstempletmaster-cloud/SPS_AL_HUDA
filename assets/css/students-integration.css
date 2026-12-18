@@ -673,3 +673,48 @@
     font-size: 9px;
   }
 }
+
+/* SPS DETAIL PROFILE - FINAL TAB VISIBILITY FIX */
+
+#dbsSheet .dbs-main-panel[hidden],
+#dbsSheet .dbs-payment-panel[hidden] {
+  display: none !important;
+}
+
+#dbsSheet .dbs-payment-panel:not([hidden]) {
+  display: block;
+}
+
+#dbsSheet .dbs-payment-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  margin: 12px 0;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+#dbsSheet .dbs-payment-tabs button {
+  min-width: 0;
+  min-height: 38px;
+  border: 0;
+  border-radius: 9px;
+  padding: 8px;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#dbsSheet .dbs-payment-tabs button.active {
+  color: #fff;
+  background: var(--teal);
+}
+
+#dbsSheet .dbs-main-tabs button,
+#dbsSheet .dbs-payment-tabs button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
