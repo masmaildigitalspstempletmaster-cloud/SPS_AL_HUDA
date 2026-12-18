@@ -154,7 +154,88 @@ async function detail(id) {
   const totalRemaining = bills.reduce(
     (sum, b) => sum + b.remaining, 0
   );
+  // Riwayat pembayaran santri
+  let historyRows = [];
+  let historyMap = {};
+  let historyError = null;
 
+  try {
+    const { data: transactions, error: transactionError } = await db
+      .from("transactions")
+      .select("id,transaction_number,amount,payment_method,payment_date,status")
+      .eq("institution_id", ctx.institutionId)
+      .eq("student_id", s.id)
+      .order("payment_date", { ascending: false })
+      .limit(50);
+
+    if (transactionError) throw transactionError;
+
+    historyRows = transactions || [];
+
+    const transactionIds = historyRows.map(item => item.id);
+
+    if (transactionIds.length) {
+      const { data: allocations, error: allocationError } = await db
+        .from("transaction_allocations")
+        .select("transaction_id,amount,bills(description,bill_number)")
+        .in("transaction_id", transactionIds);
+
+      if (allocationError) throw allocationError;
+
+      (allocations || []).forEach(item => {
+        if (!historyMap[item.transaction_id]) {
+          historyMap[item.transaction_id] = [];
+        }
+
+        historyMap[item.transaction_id].push(item);
+      });
+    }
+  } catch (error) {
+    console.error("Riwayat pembayaran santri:", error);
+    historyError = error.message || "Riwayat pembayaran gagal dimuat.";
+  }
+
+  const historyHtml = historyError
+    ? `<div class="dbs-history-empty">
+         <b>Riwayat belum dapat dimuat</b>
+         <small>${esc(historyError)}</small>
+       </div>`
+    : historyRows.length
+      ? historyRows.map(item => {
+          const allocations = historyMap[item.id] || [];
+
+          const allocationText = allocations.length
+            ? allocations.map(allocation => {
+                const bill = allocation.bills || {};
+                return `${esc(bill.description || bill.bill_number || "Tagihan")} (${rupiah(allocation.amount)})`;
+              }).join("<br>")
+            : "Rincian tagihan tidak tersedia";
+
+          const isPosted = item.status === "posted";
+
+          return `
+            <article class="dbs-history-item">
+              <div class="dbs-history-top">
+                <div>
+                  <b>${esc(item.transaction_number || "Transaksi")}</b>
+                  <small>${esc(item.payment_date || "Tanggal tidak tersedia")}</small>
+                </div>
+                <span class="dbs-history-status ${isPosted ? "posted" : "void"}">
+                  ${isPosted ? "Tercatat" : "Dibatalkan"}
+                </span>
+              </div>
+              <strong>${rupiah(item.amount)}</strong>
+              <small>Metode: ${item.payment_method === "cash" ? "Tunai" : "Transfer"}</small>
+              <small>${allocationText}</small>
+            </article>
+          `;
+        }).join("")
+      : `<div class="dbs-history-empty">
+           <b>Belum ada riwayat pembayaran</b>
+           <small>Transaksi santri akan muncul di sini setelah pembayaran dicatat.</small>
+         </div>`;
+
+  const barcode = s.barcode_value || s.student_code;
   const billHtml = bills.length
     ? bills.map(b => `
       <article class="dbs-bill-card">
@@ -204,8 +285,8 @@ ${ctx?.role === "petugas"
   m.className = "dbs-sheet";
   m.dataset.studentId = s.id;
 
-  m.innerHTML = `
-    <section class="dbs-sheet-card">
+    m.innerHTML = `
+    <section class="dbs-sheet-card" role="dialog" aria-modal="true" aria-label="Detail santri">
       <div class="dbs-handle"></div>
 
       <div class="dbs-sheet-head">
@@ -213,7 +294,7 @@ ${ctx?.role === "petugas"
           <span class="eyebrow muted">PROFIL SANTRI</span>
           <h2>Detail santri</h2>
         </div>
-        <button class="icon-btn" data-db-sheet-close>×</button>
+        <button class="icon-btn" data-db-sheet-close aria-label="Tutup">×</button>
       </div>
 
       <div class="dbs-profile">
@@ -224,6 +305,17 @@ ${ctx?.role === "petugas"
           <h3>${esc(s.full_name)}</h3>
           <p>${esc(s.student_code)} · ${esc(s.status)}</p>
         </div>
+      </div>
+
+      <div class="dbs-quick-stats">
+        <article>
+          <small>Total tunggakan</small>
+          <b>${rupiah(totalRemaining)}</b>
+        </article>
+        <article>
+          <small>Tagihan aktif</small>
+          <b>${bills.length}</b>
+        </article>
       </div>
 
       <div class="dbs-detail-grid">
@@ -238,12 +330,11 @@ ${ctx?.role === "petugas"
           ["Orang tua/wali", s.parent_name],
           ["Nomor HP wali", s.parent_phone],
           ["Alamat", s.address],
-          ["Status", s.status],
-          ["Barcode", s.barcode_value]
-        ].map(([a, b]) => `
+          ["Status", s.status]
+        ].map(([label, value]) => `
           <div class="dbs-detail">
-            <small>${esc(a)}</small>
-            <b>${esc(b || "—")}</b>
+            <small>${esc(label)}</small>
+            <b>${esc(value || "—")}</b>
           </div>
         `).join("")}
       </div>
@@ -255,29 +346,55 @@ ${ctx?.role === "petugas"
         </div>
       ` : ""}
 
-      <div class="dbs-code">
-        <small>KODE IDENTITAS / BARCODE</small>
-        <b>${esc(s.barcode_value || s.student_code)}</b>
-        <span>Pemindaian kamera/QR disiapkan pada tahap berikutnya.</span>
-      </div>
+      <details class="dbs-qr-panel">
+        <summary>
+          <span>
+            <small>IDENTITAS DIGITAL</small>
+            <b>QR Code santri</b>
+          </span>
+          <span class="dbs-tab-hint">Lihat QR +</span>
+        </summary>
+        <div class="dbs-qr-content">
+          <div id="dbsQrCanvas"></div>
+          <b>${esc(barcode)}</b>
+          <button type="button" class="btn btn-outline" data-dbs-download-qr>
+            Unduh QR Code
+          </button>
+        </div>
+      </details>
 
       <section class="dbs-bills-section">
         <div class="dbs-bills-heading">
           <div>
             <span class="eyebrow muted">PEMANTAUAN KEUANGAN</span>
-            <h3>Tagihan belum lunas</h3>
+            <h3>Ringkasan pembayaran</h3>
           </div>
           <span class="dbs-bills-count">${bills.length} tagihan</span>
         </div>
 
-        ${bills.length ? `
-          <div class="dbs-bills-total">
-            <small>Total seluruh tunggakan</small>
-            <b>${rupiah(totalRemaining)}</b>
-          </div>
-        ` : ""}
+        <div class="dbs-tabs" role="tablist" aria-label="Informasi pembayaran">
+          <button type="button" class="active" data-dbs-tab="bills">
+            Tagihan
+          </button>
+          <button type="button" data-dbs-tab="history">
+            Riwayat (${historyRows.length})
+          </button>
+        </div>
 
-        <div class="dbs-bills-list">${billHtml}</div>
+        <div class="dbs-tab-panel" data-dbs-panel="bills">
+          ${bills.length ? `
+            <div class="dbs-bills-total">
+              <small>Total seluruh tunggakan</small>
+              <b>${rupiah(totalRemaining)}</b>
+            </div>
+          ` : ""}
+
+          <div class="dbs-bills-list">${billHtml}</div>
+        </div>
+
+        <div class="dbs-tab-panel" data-dbs-panel="history" hidden>
+          <div class="dbs-history-list">${historyHtml}</div>
+        </div>
       </section>
 
       ${admin() ? `
@@ -292,6 +409,22 @@ ${ctx?.role === "petugas"
 
   $("#dbsSheet")?.remove();
   document.body.append(m);
+   const qrTarget = $("#dbsQrCanvas", m);
+
+  if (window.QRCode && qrTarget && barcode) {
+    new window.QRCode(qrTarget, {
+      text: String(barcode),
+      width: 180,
+      height: 180,
+      colorDark: getComputedStyle(document.documentElement)
+        .getPropertyValue("--navy").trim() || "#10243a",
+      colorLight: "#ffffff",
+      correctLevel: window.QRCode.CorrectLevel.M
+    });
+  } else if (qrTarget) {
+    qrTarget.innerHTML =
+      '<small>QR Code belum tersedia. Periksa koneksi lalu muat ulang halaman.</small>';
+  }
 }
 async function context(user) {
   if (!user) {
@@ -310,6 +443,49 @@ async function context(user) {
   };
 }
 document.addEventListener("click",e=>{
+  const tab = e.target.closest("[data-dbs-tab]");
+ if (tab) {
+   e.preventDefault();
+
+   const sheet = tab.closest("#dbsSheet");
+   if (!sheet) return;
+
+   const selected = tab.dataset.dbsTab;
+
+   sheet.querySelectorAll("[data-dbs-tab]").forEach(button => {
+     button.classList.toggle(
+       "active",
+       button.dataset.dbsTab === selected
+     );
+   });
+
+   sheet.querySelectorAll("[data-dbs-panel]").forEach(panel => {
+     panel.hidden = panel.dataset.dbsPanel !== selected;
+   });
+
+   return;
+ }
+
+ const downloadQr = e.target.closest("[data-dbs-download-qr]");
+ if (downloadQr) {
+   e.preventDefault();
+
+   const target = $("#dbsQrCanvas");
+   const canvas = target?.querySelector("canvas");
+   const image = target?.querySelector("img");
+   const source = canvas?.toDataURL("image/png") || image?.src;
+
+   if (!source) {
+     toast("QR Code belum tersedia.", "error");
+     return;
+   }
+
+   const link = document.createElement("a");
+   link.href = source;
+   link.download = `QR-${(document.querySelector("#dbsSheet")?.dataset.studentId || "santri")}.png`;
+   link.click();
+   return;
+ }
  const nav=e.target.closest('#mainNav [data-page="students"]');if(nav){e.preventDefault();e.stopImmediatePropagation();navActive();term="";filter="semua";load();return;}
  if(e.target.closest("[data-db-add]")){e.preventDefault();e.stopImmediatePropagation();openForm();return;}
  
