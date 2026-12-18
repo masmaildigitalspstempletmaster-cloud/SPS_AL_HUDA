@@ -33,6 +33,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
       "students",
       "staff",
       "paymentTypes",
+      "concessions",
       "bills",
       "transactions",
       "paymentHistory",
@@ -44,6 +45,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
     pimpinan: [
       "dashboard",
       "students",
+      "concessions",
       "staff",
       "bills",
       "transactions",
