@@ -676,61 +676,6 @@ document.addEventListener("click", e => {
     load();
   }
 }, true);
-
- const downloadQr = e.target.closest("[data-dbs-download-qr]");
- if (downloadQr) {
-   e.preventDefault();
-
-   const target = $("#dbsQrCanvas");
-   const canvas = target?.querySelector("canvas");
-   const image = target?.querySelector("img");
-   const source = canvas?.toDataURL("image/png") || image?.src;
-
-   if (!source) {
-     toast("QR Code belum tersedia.", "error");
-     return;
-   }
-
-   const link = document.createElement("a");
-   link.href = source;
-   link.download = `QR-${(document.querySelector("#dbsSheet")?.dataset.studentId || "santri")}.png`;
-   link.click();
-   return;
- }
- const nav=e.target.closest('#mainNav [data-page="students"]');if(nav){e.preventDefault();e.stopImmediatePropagation();navActive();term="";filter="semua";load();return;}
- if(e.target.closest("[data-db-add]")){e.preventDefault();e.stopImmediatePropagation();openForm();return;}
- 
-
-const pay = e.target.closest("[data-dbs-pay-bill]");
-if (pay) {
-  e.preventDefault();
-  e.stopImmediatePropagation();
-
-  const studentId = pay.dataset.dbsPayStudent;
-  const billId = pay.dataset.dbsPayBill;
-
-  if (typeof window.SPS_OPEN_PAYMENT_FOR_STUDENT !== "function") {
-    toast("Modul pembayaran belum siap. Muat ulang halaman.", "error");
-    return;
-  }
-
-  $("#dbsSheet")?.remove();
-
-  window.SPS_OPEN_PAYMENT_FOR_STUDENT(studentId, billId)
-    .catch(err => {
-      console.error(err);
-      toast(err.message || "Halaman pembayaran gagal dibuka.", "error");
-    });
-
-  return;
-}
-
- const d=e.target.closest("[data-db-detail]");if(d){e.preventDefault();e.stopImmediatePropagation();detail(d.dataset.dbDetail);return;}
- const ed=e.target.closest("[data-db-edit]");if(ed){e.preventDefault();e.stopImmediatePropagation();const s=rows.find(x=>x.id===ed.dataset.dbEdit);$("#dbsSheet")?.remove();openForm(s);return;}
- if(e.target.closest("[data-db-close]")){e.preventDefault();e.stopImmediatePropagation();closeForm();return;}
- if(e.target.closest("[data-db-sheet-close]")||e.target.id==="dbsSheet"){$("#dbsSheet")?.remove();return;}
- if(e.target.closest("[data-db-retry]")){e.preventDefault();e.stopImmediatePropagation();load();}
-},true);
 document.addEventListener("input",e=>{if(e.target.id==="dbsSearch"){term=e.target.value;clearTimeout(timer);timer=setTimeout(load,350);}});
 document.addEventListener("change",e=>{if(e.target.id==="dbsFilter"){filter=e.target.value;render();}});
 document.addEventListener("submit",e=>{if(e.target.id==="dbsForm"){e.preventDefault();e.stopImmediatePropagation();save(e.target);}},true);
