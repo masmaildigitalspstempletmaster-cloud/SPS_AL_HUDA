@@ -191,3 +191,404 @@
   background: #e8f5ee;
   color: #287b56;
 }
+/* =========================================
+   SPS DETAIL SANTRI - PREMIUM COMPACT
+   Mengikuti tema dari Pengaturan Admin
+   ========================================= */
+
+#dbsSheet {
+  backdrop-filter: blur(5px);
+  background: rgba(10, 25, 40, .48);
+}
+
+#dbsSheet .dbs-sheet-card {
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -14px 50px rgba(0, 0, 0, .12);
+  padding: 17px 17px calc(25px + env(safe-area-inset-bottom));
+}
+
+#dbsSheet .dbs-sheet-head h2 {
+  color: var(--navy);
+  font-size: 19px;
+  letter-spacing: -.5px;
+}
+
+#dbsSheet .dbs-profile {
+  padding: 14px;
+  border-radius: 17px;
+  background: var(--teal-soft);
+  border: 1px solid var(--line);
+}
+
+#dbsSheet .dbs-profile img,
+#dbsSheet .dbs-photo {
+  border-radius: 17px;
+  background: var(--navy);
+  color: var(--gold);
+}
+
+#dbsSheet .dbs-profile h3 {
+  color: var(--navy);
+  font-size: 15px;
+}
+
+#dbsSheet .dbs-quick-stats {
+  display: grid;
+  grid-template-columns: 1.25fr .75fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+#dbsSheet .dbs-quick-stats article {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+#dbsSheet .dbs-quick-stats article:first-child {
+  background: var(--teal-soft);
+  border-color: var(--teal);
+}
+
+#dbsSheet .dbs-quick-stats small,
+#dbsSheet .dbs-quick-stats b {
+  display: block;
+}
+
+#dbsSheet .dbs-quick-stats small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+#dbsSheet .dbs-quick-stats b {
+  margin-top: 6px;
+  color: var(--navy);
+  font-size: clamp(14px, 4vw, 19px);
+  overflow-wrap: anywhere;
+}
+
+#dbsSheet .dbs-detail-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#dbsSheet .dbs-detail {
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+
+#dbsSheet .dbs-detail small {
+  color: var(--muted);
+}
+
+#dbsSheet .dbs-detail b {
+  color: var(--ink);
+}
+
+#dbsSheet .dbs-notes {
+  background: var(--teal-soft);
+  border-color: var(--line);
+  color: var(--navy);
+}
+
+#dbsSheet .dbs-code {
+  border-color: var(--line);
+}
+
+#dbsSheet .dbs-code b {
+  color: var(--navy);
+}
+
+/* QR Code */
+
+#dbsSheet .dbs-qr-panel {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--white);
+}
+
+#dbsSheet .dbs-qr-panel summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+
+#dbsSheet .dbs-qr-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+#dbsSheet .dbs-qr-panel summary small,
+#dbsSheet .dbs-qr-panel summary b {
+  display: block;
+}
+
+#dbsSheet .dbs-qr-panel summary small {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+#dbsSheet .dbs-qr-panel summary b {
+  margin-top: 4px;
+  color: var(--navy);
+  font-size: 12px;
+}
+
+#dbsSheet .dbs-tab-hint {
+  color: var(--teal);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+#dbsSheet .dbs-qr-panel[open] summary {
+  background: var(--teal-soft);
+  border-bottom: 1px solid var(--line);
+}
+
+#dbsSheet .dbs-qr-content {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px;
+}
+
+#dbsSheet #dbsQrCanvas {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  padding: 8px;
+  background: #fff;
+}
+
+#dbsSheet #dbsQrCanvas img,
+#dbsSheet #dbsQrCanvas canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+#dbsSheet .dbs-qr-content > b {
+  color: var(--navy);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Tab tagihan dan riwayat */
+
+#dbsSheet .dbs-bills-section {
+  margin-top: 16px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+
+#dbsSheet .dbs-bills-heading h3 {
+  color: var(--navy);
+  font-size: 15px;
+}
+
+#dbsSheet .dbs-bills-count {
+  color: var(--teal);
+  background: var(--teal-soft);
+}
+
+#dbsSheet .dbs-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 4px;
+  margin: 12px 0;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+#dbsSheet .dbs-tabs button {
+  min-height: 38px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#dbsSheet .dbs-tabs button.active {
+  color: #fff;
+  background: var(--teal);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .08);
+}
+
+#dbsSheet .dbs-tab-panel[hidden] {
+  display: none !important;
+}
+
+#dbsSheet .dbs-bills-total {
+  background: var(--teal-soft);
+  border: 1px solid var(--line);
+}
+
+#dbsSheet .dbs-bills-total small {
+  color: var(--muted);
+}
+
+#dbsSheet .dbs-bills-total b {
+  color: var(--navy);
+}
+
+#dbsSheet .dbs-bill-card {
+  border-color: var(--line);
+  border-radius: 13px;
+  background: var(--white);
+}
+
+#dbsSheet .dbs-bill-remaining {
+  background: var(--teal-soft);
+}
+
+#dbsSheet .dbs-bill-remaining b {
+  color: var(--teal);
+}
+
+#dbsSheet .dbs-pay-button {
+  min-height: 43px;
+  background: var(--teal);
+}
+
+/* Riwayat pembayaran */
+
+#dbsSheet .dbs-history-list {
+  display: grid;
+  gap: 9px;
+}
+
+#dbsSheet .dbs-history-item {
+  display: grid;
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+#dbsSheet .dbs-history-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#dbsSheet .dbs-history-top b,
+#dbsSheet .dbs-history-top small {
+  display: block;
+}
+
+#dbsSheet .dbs-history-top b {
+  color: var(--navy);
+  font-size: 11px;
+}
+
+#dbsSheet .dbs-history-item small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#dbsSheet .dbs-history-item > strong {
+  color: var(--teal);
+  font-size: 15px;
+}
+
+#dbsSheet .dbs-history-status {
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#dbsSheet .dbs-history-status.posted {
+  color: var(--teal);
+  background: var(--teal-soft);
+}
+
+#dbsSheet .dbs-history-status.void {
+  color: var(--red);
+  background: var(--red-soft);
+}
+
+#dbsSheet .dbs-history-empty {
+  display: grid;
+  gap: 6px;
+  padding: 22px 12px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+#dbsSheet .dbs-history-empty b {
+  color: var(--navy);
+  font-size: 11px;
+}
+
+#dbsSheet .dbs-history-empty small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* Tombol Admin */
+
+#dbsSheet .dbs-sheet-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-top: 14px;
+}
+
+#dbsSheet .dbs-sheet-actions button {
+  min-height: 44px;
+  background: var(--teal);
+}
+
+#dbsSheet .sc-student-section {
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+}
+
+#dbsSheet .sc-student-heading h3 {
+  color: var(--navy);
+}
+
+#dbsSheet .sc-student-heading .btn {
+  background: var(--teal);
+}
+
+#dbsSheet .sc-student-item {
+  border-color: var(--line);
+  background: var(--teal-soft);
+}
+
+@media (max-width: 420px) {
+  #dbsSheet .dbs-sheet-card {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+
+  #dbsSheet .dbs-quick-stats {
+    grid-template-columns: 1.15fr .85fr;
+  }
+}
