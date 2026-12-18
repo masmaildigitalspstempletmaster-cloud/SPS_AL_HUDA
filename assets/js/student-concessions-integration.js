@@ -411,12 +411,6 @@ if (duplicate) {
   return;
 }
 
-
-    if (duplicate) {
-      toast("Masih ada aturan aktif untuk jenis pembayaran ini. Nonaktifkan aturan lama terlebih dahulu.", "error");
-      return;
-    }
-
     busy = true;
     const button = $(".sc-submit");
     if (button) {
