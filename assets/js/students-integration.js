@@ -22,15 +22,63 @@ function render(){
  const tr=list.length?list.map(s=>`<tr><td><div class="person-cell"><span class="mini-avatar">${esc(initials(s.full_name))}</span><div><b>${esc(s.full_name)}</b><small>${esc(s.student_code)}</small></div></div></td><td>${esc(s.nis||"—")}</td><td>${esc(s.class_name||"—")}</td><td>${esc(s.room_name||"—")}</td><td>${badge(s.status)}</td><td><button class="table-action" data-db-detail="${esc(s.id)}">Lihat detail</button></td></tr>`).join(""):`<tr><td colspan="6"><div class="dbs-empty"><b>${term?"Santri tidak ditemukan":"Belum ada data santri"}</b><small>${term?"Coba kata kunci lain.":"Tambahkan data santri pertama untuk mulai menggunakan modul ini."}</small></div></td></tr>`;
  p.innerHTML=shell(`<div class="stats-grid dbs-stats"><article class="stat-card"><div class="stat-label">Data sesuai filter</div><div class="stat-value">${list.length}</div><div class="stat-foot">Maksimal 200 data ditampilkan</div></article><article class="stat-card"><div class="stat-label">Santri aktif</div><div class="stat-value">${list.filter(x=>x.status==="aktif").length}</div><div class="stat-foot">Dari hasil yang ditampilkan</div></article></div><div class="panel table-panel"><div class="table-toolbar dbs-toolbar"><div><h3>Daftar santri</h3><p class="muted tiny">${list.length} data · ${esc(ctx?.institutionName||"Lembaga")}</p></div><div class="toolbar-controls"><input class="search-input" id="dbsSearch" type="search" placeholder="Cari nama, kode, NIS, NIK, kamar..." value="${esc(term)}"><select class="select-small" id="dbsFilter"><option value="semua" ${filter==="semua"?"selected":""}>Semua status</option><option value="aktif" ${filter==="aktif"?"selected":""}>Aktif</option><option value="nonaktif" ${filter==="nonaktif"?"selected":""}>Nonaktif</option><option value="lulus" ${filter==="lulus"?"selected":""}>Lulus</option><option value="keluar" ${filter==="keluar"?"selected":""}>Keluar</option></select></div></div><div class="table-scroll"><table><thead><tr><th>NAMA SANTRI</th><th>NIS</th><th>KELAS</th><th>KAMAR</th><th>STATUS</th><th>DETAIL</th></tr></thead><tbody>${tr}</tbody></table></div><div class="dbs-foot">Data berasal dari Supabase. Data santri tidak dihapus permanen melalui modul ini agar riwayat tetap aman.</div></div>`);
 }
-async function load(){
- if(!ctx?.institutionId){errorPage("Konteks lembaga tidak tersedia. Silakan keluar lalu masuk kembali.");return;}
- loading();
- let q=db.from("students").select("id,institution_id,student_code,nis,nik,full_name,gender,birth_date,class_name,room_name,parent_name,parent_phone,address,photo_path,barcode_value,status,notes,created_at,updated_at",{count:"exact"}).eq("institution_id",ctx.institutionId).order("full_name").limit(200);
- const t=term.replace(/[,.()%_*]/g," ").replace(/\s+/g," ").trim();
- if(t){const v=`%${t}%`;q=q.or([`full_name.ilike.${v}`,`student_code.ilike.${v}`,`nis.ilike.${v}`,`nik.ilike.${v}`,`class_name.ilike.${v}`,`room_name.ilike.${v}`,`parent_name.ilike.${v}`].join(","));}
- const {data,error,count}=await q;if(error){console.error(error);errorPage(error.message);return;}
- rows=data||[];render();if(count>200){const f=$(".dbs-foot");if(f)f.textContent=`Menampilkan 200 dari ${count} data. Gunakan pencarian untuk mempersempit hasil.`;}
+
+async function load() {
+  if (!ctx?.institutionId) {
+    errorPage("Konteks lembaga tidak tersedia. Silakan keluar lalu masuk kembali.");
+    return;
+  }
+
+  loading();
+
+  try {
+    let q = db.from("students")
+      .select(
+        "id,institution_id,student_code,nis,nik,full_name,gender,birth_date,class_name,room_name,parent_name,parent_phone,address,photo_path,barcode_value,status,notes,created_at,updated_at",
+        { count: "exact" }
+      )
+      .eq("institution_id", ctx.institutionId)
+      .order("full_name")
+      .limit(200);
+
+    const t = term
+      .replace(/[,.()%_*]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (t) {
+      const v = `%${t}%`;
+      q = q.or([
+        `full_name.ilike.${v}`,
+        `student_code.ilike.${v}`,
+        `nis.ilike.${v}`,
+        `nik.ilike.${v}`,
+        `class_name.ilike.${v}`,
+        `room_name.ilike.${v}`,
+        `parent_name.ilike.${v}`
+      ].join(","));
+    }
+
+    const { data, error, count } = await q;
+
+    if (error) throw error;
+
+    rows = data || [];
+    render();
+
+    if (count > 200) {
+      const foot = $(".dbs-foot");
+      if (foot) {
+        foot.textContent =
+          `Menampilkan 200 dari ${count} data. Gunakan pencarian untuk mempersempit hasil.`;
+      }
+    }
+  } catch (error) {
+    console.error("Gagal memuat Data Santri:", error);
+    errorPage(error.message || "Terjadi kesalahan saat mengambil data santri.");
+  }
 }
+
 function closeForm(){$("#dbsModal")?.remove();editId=null;}
 function openForm(s=null){
  if(!admin()){toast("Akun ini hanya memiliki izin melihat data santri.","error");return;}
@@ -510,6 +558,7 @@ async function context(user) {
   };
 }
 
+
 document.addEventListener("click", e => {
   const target = e.target instanceof Element
     ? e.target
@@ -517,15 +566,15 @@ document.addEventListener("click", e => {
 
   if (!target) return;
 
-  // TAB UTAMA: Profil, Transaksi, Keringanan
-  const tab = target.closest("[data-dbs-tab]");
-  if (tab) {
+  // TAB UTAMA: PROFIL, TRANSAKSI, KERINGANAN
+  const mainTab = target.closest("[data-dbs-tab]");
+  if (mainTab) {
     e.preventDefault();
 
-    const sheet = tab.closest("#dbsSheet");
+    const sheet = mainTab.closest("#dbsSheet");
     if (!sheet) return;
 
-    const selected = tab.dataset.dbsTab;
+    const selected = mainTab.dataset.dbsTab;
 
     sheet.querySelectorAll("[data-dbs-tab]").forEach(button => {
       const active = button.dataset.dbsTab === selected;
@@ -540,7 +589,7 @@ document.addEventListener("click", e => {
     return;
   }
 
-  // TAB DALAM TRANSAKSI: Tagihan dan Riwayat
+  // TAB TAGIHAN DAN RIWAYAT PEMBAYARAN
   const paymentTab = target.closest("[data-dbs-payment-tab]");
   if (paymentTab) {
     e.preventDefault();
@@ -563,7 +612,141 @@ document.addEventListener("click", e => {
 
     return;
   }
+
+  // UNDUH QR CODE
+  const downloadQr = target.closest("[data-dbs-download-qr]");
+  if (downloadQr) {
+    e.preventDefault();
+
+    const qr = $("#dbsQrCanvas");
+    const canvas = qr?.querySelector("canvas");
+    const image = qr?.querySelector("img");
+
+    let source = null;
+
+    if (canvas) {
+      source = canvas.toDataURL("image/png");
+    } else if (image) {
+      source = image.src;
+    }
+
+    if (!source) {
+      toast("QR Code belum tersedia.", "error");
+      return;
+    }
+
+    const link = document.createElement("a");
+    link.href = source;
+    link.download =
+      `QR-${$("#dbsSheet")?.dataset.studentId || "santri"}.png`;
+    link.click();
+
+    return;
+  }
+
+  // TAMBAH SANTRI
+  const addButton = target.closest("[data-db-add]");
+  if (addButton) {
+    e.preventDefault();
+    openForm();
+    return;
+  }
+
+  // DETAIL SANTRI
+  const detailButton = target.closest("[data-db-detail]");
+  if (detailButton) {
+    e.preventDefault();
+
+    const id = detailButton.dataset.dbDetail;
+
+    detail(id).catch(error => {
+      console.error("Detail santri gagal dibuka:", error);
+      toast(error.message || "Detail santri gagal dibuka.", "error");
+    });
+
+    return;
+  }
+
+  // EDIT PROFILE
+  const editButton = target.closest("[data-db-edit]");
+  if (editButton) {
+    e.preventDefault();
+
+    const student = rows.find(
+      item => item.id === editButton.dataset.dbEdit
+    );
+
+    if (!student) {
+      toast("Data santri tidak ditemukan. Muat ulang daftar santri.", "error");
+      return;
+    }
+
+    $("#dbsSheet")?.remove();
+    openForm(student);
+    return;
+  }
+
+  // CATAT PEMBAYARAN
+  const payButton = target.closest("[data-dbs-pay-bill]");
+  if (payButton) {
+    e.preventDefault();
+
+    const studentId = payButton.dataset.dbsPayStudent;
+    const billId = payButton.dataset.dbsPayBill;
+
+    if (typeof window.SPS_OPEN_PAYMENT_FOR_STUDENT !== "function") {
+      toast("Modul pembayaran belum siap. Silakan muat ulang halaman.", "error");
+      return;
+    }
+
+    $("#dbsSheet")?.remove();
+
+    Promise.resolve(
+      window.SPS_OPEN_PAYMENT_FOR_STUDENT(studentId, billId)
+    ).catch(error => {
+      console.error("Pembayaran dari Detail Profile:", error);
+      toast(error.message || "Halaman pembayaran gagal dibuka.", "error");
+    });
+
+    return;
+  }
+
+  // TUTUP FORMULIR
+  if (target.closest("[data-db-close]")) {
+    e.preventDefault();
+    closeForm();
+    return;
+  }
+
+  // TUTUP DETAIL PROFILE
+  if (target.closest("[data-db-sheet-close]") || target.id === "dbsSheet") {
+    $("#dbsSheet")?.remove();
+    return;
+  }
+
+  // COBA MUAT ULANG DATA
+  const retryButton = target.closest("[data-db-retry]");
+  if (retryButton) {
+    e.preventDefault();
+    load();
+    return;
+  }
+
+  // NAVIGASI MENU DATA SANTRI
+  const nav = target.closest('#mainNav [data-page="students"]');
+  if (nav) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    navActive();
+    term = "";
+    filter = "semua";
+    load();
+
+    return;
+  }
 }, true);
+
 document.addEventListener("input",e=>{if(e.target.id==="dbsSearch"){term=e.target.value;clearTimeout(timer);timer=setTimeout(load,350);}});
 document.addEventListener("change",e=>{if(e.target.id==="dbsFilter"){filter=e.target.value;render();}});
 document.addEventListener("submit",e=>{if(e.target.id==="dbsForm"){e.preventDefault();e.stopImmediatePropagation();save(e.target);}},true);
