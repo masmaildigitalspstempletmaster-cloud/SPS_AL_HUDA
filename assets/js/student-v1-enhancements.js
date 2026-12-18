@@ -171,7 +171,6 @@
             : `<div class="sps-v1-avatar">${esc(String(student.full_name || "?").split(/\s+/).slice(0, 2).map(x => x[0] || "").join("").toUpperCase())}</div>`}
           <div><h3>${esc(student.full_name)}</h3><p>${esc(student.student_code)} · ${esc(student.status)}</p></div>
         </div>
-
         <div class="sps-v1-detail-grid">
           ${[
             ["Kode santri", student.student_code], ["NIS", student.nis],
@@ -185,43 +184,48 @@
 
         ${student.notes ? `<div class="sps-v1-notes"><b>Catatan</b><p>${esc(student.notes)}</p></div>` : ""}
 
-        <section class="sps-v1-qr-section">
-          <div><span class="eyebrow muted">IDENTITAS DIGITAL</span><h3>QR Code santri</h3>
-            <p>Gunakan QR ini untuk mencari santri pada halaman Catat Pembayaran.</p></div>
-          <div class="sps-v1-qr-card">
-            <div id="spsV1QrCanvas" aria-label="QR Code santri"></div>
-            <b>${esc(barcode)}</b>
-            <button class="btn btn-outline" type="button" data-sps-v1-download-qr>Unduh QR Code</button>
-          </div>
-        </section>
+        <details class="sps-v1-collapsible sps-v1-qr-collapsible">
+  <summary>
+    <div>
+      <span class="eyebrow muted">IDENTITAS DIGITAL</span>
+      <h3>QR Code santri</h3>
+    </div>
+    <span class="sps-v1-toggle-label">Lihat QR +</span>
+  </summary>
 
-        <section class="sps-v1-history-section">
-          <div class="sps-v1-section-head">
-            <div><span class="eyebrow muted">PEMANTAUAN KEUANGAN</span><h3>Riwayat pembayaran</h3></div>
-            <span class="sps-v1-count">${history.rows.length} transaksi</span>
-          </div>
-          ${historyError
-            ? `<div class="sps-v1-history-error"><b>Riwayat belum dapat dimuat</b><span>${esc(historyError)}</span></div>`
-            : historyMarkup(history.rows, history.map)}
-            ${context.role === "admin" ? `
-  <div class="sps-v1-admin-actions">
-    <button
-      type="button"
-      class="btn btn-primary"
-      data-db-edit="${esc(student.id)}">
-      Ubah data santri
-    </button>
+  <section class="sps-v1-qr-section">
+    <div>
+      <p>Gunakan QR ini untuk mencari santri pada halaman Catat Pembayaran.</p>
+    </div>
 
-    <button
-      type="button"
-      class="btn btn-outline"
-      data-sc-open
-      data-student-id="${esc(student.id)}">
-      Atur keringanan
-    </button>
-  </div>
-` : ""}
-        </section>
+    <div class="sps-v1-qr-card">
+      <div id="spsV1QrCanvas" aria-label="QR Code santri"></div>
+      <b>${esc(barcode)}</b>
+      <button class="btn btn-outline" type="button" data-sps-v1-download-qr>
+        Unduh QR Code
+      </button>
+    </div>
+  </section>
+</details>
+
+        <details class="sps-v1-collapsible sps-v1-history-collapsible">
+  <summary>
+    <div>
+      <span class="eyebrow muted">PEMANTAUAN KEUANGAN</span>
+      <h3>Riwayat pembayaran</h3>
+    </div>
+    <span class="sps-v1-count">${history.rows.length} transaksi</span>
+  </summary>
+
+  <section class="sps-v1-history-section">
+    ${historyError
+      ? `<div class="sps-v1-history-error">
+          <b>Riwayat belum dapat dimuat</b>
+          <span>${esc(historyError)}</span>
+        </div>`
+      : historyMarkup(history.rows, history.map)}
+  </section>
+</details>
       </section>`;
 
     $("#spsV1StudentSheet")?.remove();
