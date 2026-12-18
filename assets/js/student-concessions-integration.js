@@ -10,13 +10,14 @@
 
   const $ = (s, r = document) => r.querySelector(s);
 
-  let ctx = null;
-  let rows = [];
-  let students = [];
-  let paymentTypes = [];
-  let busy = false;
-  let search = "";
-  let filter = "all";
+let ctx = null;
+let rows = [];
+let students = [];
+let paymentTypes = [];
+let busy = false;
+let loading = false;
+let search = "";
+let filter = "all";
 
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;",
@@ -157,12 +158,13 @@
       </section>`;
   }
 
-  async function load() {
-    if (busy) return;
+async function load() {
+  if (loading) return;
 
-    loadingPage();
+  loading = true;
+  loadingPage();
 
-    try {
+  try {
       await getContext();
 
       const [rules, studentResult, typeResult] = await Promise.all([
@@ -208,9 +210,11 @@
       }));
 
       render();
-    } catch (error) {
+        } catch (error) {
       console.error("Daftar keringanan:", error);
       errorPage(error.message || "Terjadi kesalahan.");
+    } finally {
+      loading = false;
     }
   }
 
@@ -723,7 +727,7 @@
 
       if (error) throw error;
 
-      rows = (data || []).map(x => ({
+      rows = rows = data || [];.map(x => ({
         ...x,
         student_id: x.student_id
       }));
@@ -736,42 +740,66 @@
     }
   }
 
-  async function prepareForm() {
-    if (ctx?.role !== "admin") return;
 
-    try {
-      if (!students.length || !paymentTypes.length) {
-        const [s, p] = await Promise.all([
-          db.from("students")
-            .select("id,full_name,student_code,status")
-            .eq("institution_id", ctx.institutionId)
-            .eq("status", "aktif")
-            .order("full_name"),
-
-          db.from("payment_types")
-            .select("id,name,amount,is_active")
-            .eq("institution_id", ctx.institutionId)
-            .eq("is_active", true)
-            .order("name")
-        ]);
-
-        if (s.error) throw s.error;
-        if (p.error) throw p.error;
-
-        students = s.data || [];
-        paymentTypes = p.data || [];
-      }
-
-      if (!students.length) {
-        toast("Belum ada santri aktif.", "error");
-        return;
-      }
-
-      openForm();
-    } catch (error) {
-      toast(error.message || "Data formulir gagal dimuat.", "error");
-    }
+async function prepareForm() {
+  if (ctx?.role !== "admin") {
+    toast("Hanya Admin yang dapat menambahkan keringanan.", "error");
+    return;
   }
+
+  try {
+    const [studentResult, paymentResult, ruleResult] =
+      await Promise.all([
+        db.from("students")
+          .select("id,full_name,student_code,status")
+          .eq("institution_id", ctx.institutionId)
+          .eq("status", "aktif")
+          .order("full_name"),
+
+        db.from("payment_types")
+          .select("id,name,amount,is_active")
+          .eq("institution_id", ctx.institutionId)
+          .eq("is_active", true)
+          .order("name"),
+
+        db.from("student_payment_concessions")
+          .select(`
+            id,student_id,payment_type_id,
+            valid_from,valid_until,is_active
+          `)
+          .eq("institution_id", ctx.institutionId)
+      ]);
+
+    if (studentResult.error) throw studentResult.error;
+    if (paymentResult.error) throw paymentResult.error;
+    if (ruleResult.error) throw ruleResult.error;
+
+    students = studentResult.data || [];
+    paymentTypes = paymentResult.data || [];
+
+    rows = ruleResult.data || [];
+
+    if (!students.length) {
+      toast("Belum ada santri aktif.", "error");
+      return;
+    }
+
+    if (!paymentTypes.length) {
+      toast("Belum ada jenis pembayaran aktif.", "error");
+      return;
+    }
+
+    openForm();
+
+  } catch (error) {
+    console.error("Persiapan formulir:", error);
+    toast(
+      error.message || "Data formulir gagal dimuat.",
+      "error"
+    );
+  }
+}
+
 
   async function onPage() {
     search = "";
@@ -856,7 +884,22 @@
     childList: true,
     subtree: true
   });
+(async () => {
+  try {
+    await getContext();
 
+    const sheet = $("#dbsSheet");
+
+    if (sheet) {
+      await addStudentDetail(sheet);
+    }
+  } catch (error) {
+    console.warn(
+      "Konteks keringanan belum tersedia:",
+      error
+    );
+  }
+})();
   db.auth.onAuthStateChange(() => {
     ctx = null;
     rows = [];
