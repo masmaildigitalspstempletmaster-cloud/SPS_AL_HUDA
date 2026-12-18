@@ -684,7 +684,10 @@ async function load() {
       `;
 
       const anchor = $('[data-dbs-panel="concessions"]', sheet);
-if (anchor) anchor.append(section);
+if (anchor) {
+  anchor.querySelector(".dbs-concessions-placeholder")?.remove();
+  anchor.append(section);
+}
 
       sheet.dataset.scLoaded = "true";
     } catch (error) {
