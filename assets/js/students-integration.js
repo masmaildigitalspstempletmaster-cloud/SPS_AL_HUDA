@@ -285,42 +285,68 @@ ${ctx?.role === "petugas"
   m.className = "dbs-sheet";
   m.dataset.studentId = s.id;
 
-    m.innerHTML = `
-    <section class="dbs-sheet-card" role="dialog" aria-modal="true" aria-label="Detail santri">
-      <div class="dbs-handle"></div>
+    
+m.innerHTML = `
+  <section class="dbs-sheet-card" role="dialog" aria-modal="true" aria-label="Detail Profile">
+    <div class="dbs-handle"></div>
 
-      <div class="dbs-sheet-head">
-        <div>
-          <span class="eyebrow muted">PROFIL SANTRI</span>
-          <h2>Detail santri</h2>
-        </div>
-        <button class="icon-btn" data-db-sheet-close aria-label="Tutup">×</button>
+    <!-- HEADER -->
+    <div class="dbs-sheet-head">
+      <div>
+        <span class="eyebrow muted">INFORMASI ANGGOTA</span>
+        <h2>DETAIL PROFILE</h2>
       </div>
+      <button class="icon-btn" data-db-sheet-close aria-label="Tutup">×</button>
+    </div>
 
-      <div class="dbs-profile">
-        ${photo
-          ? `<img src="${esc(photo)}" alt="Foto santri">`
-          : `<div class="dbs-photo">${esc(initials(s.full_name))}</div>`}
-        <div>
-          <h3>${esc(s.full_name)}</h3>
-          <p>${esc(s.student_code)} · ${esc(s.status)}</p>
-        </div>
+    <!-- FOTO DAN IDENTITAS -->
+    <div class="dbs-profile">
+      ${photo
+        ? `<img src="${esc(photo)}" alt="Foto profile">`
+        : `<div class="dbs-photo">${esc(initials(s.full_name))}</div>`}
+      <div class="dbs-profile-info">
+        <h3>${esc(s.full_name)}</h3>
+        <p class="dbs-profile-nik">NIK: ${esc(s.nik || "—")}</p>
+        <p>${esc(s.student_code || "—")} · ${esc(s.status || "—")}</p>
       </div>
+    </div>
 
-      <div class="dbs-quick-stats">
-        <article>
-          <small>Total tunggakan</small>
-          <b>${rupiah(totalRemaining)}</b>
-        </article>
-        <article>
-          <small>Tagihan aktif</small>
-          <b>${bills.length}</b>
-        </article>
-      </div>
+    <!-- NAVIGASI UTAMA -->
+    <nav class="dbs-main-tabs" role="tablist" aria-label="Navigasi Detail Profile">
+      <button type="button"
+        class="active"
+        data-dbs-tab="profile"
+        role="tab"
+        aria-selected="true">
+        <span class="dbs-nav-icon">♙</span>
+        <span>Profil</span>
+      </button>
+
+      <button type="button"
+        data-dbs-tab="transactions"
+        role="tab"
+        aria-selected="false">
+        <span class="dbs-nav-icon">▤</span>
+        <span>Transaksi</span>
+      </button>
+
+      <button type="button"
+        data-dbs-tab="concessions"
+        role="tab"
+        aria-selected="false">
+        <span class="dbs-nav-icon">％</span>
+        <span>Keringanan</span>
+      </button>
+    </nav>
+
+    <!-- TAB PROFIL -->
+    <section class="dbs-main-panel"
+      data-dbs-panel="profile"
+      role="tabpanel">
 
       <div class="dbs-detail-grid">
         ${[
-          ["Kode santri", s.student_code],
+          ["Kode anggota", s.student_code],
           ["NIS", s.nis],
           ["NIK", s.nik],
           ["Jenis kelamin", s.gender === "L" ? "Laki-laki" : s.gender === "P" ? "Perempuan" : null],
@@ -350,7 +376,7 @@ ${ctx?.role === "petugas"
         <summary>
           <span>
             <small>IDENTITAS DIGITAL</small>
-            <b>QR Code santri</b>
+            <b>QR Code</b>
           </span>
           <span class="dbs-tab-hint">Lihat QR +</span>
         </summary>
@@ -363,25 +389,57 @@ ${ctx?.role === "petugas"
         </div>
       </details>
 
+      ${admin() ? `
+        <div class="dbs-sheet-actions">
+          <button class="btn btn-primary" data-db-edit="${esc(s.id)}">
+            Edit Profile
+          </button>
+        </div>
+      ` : ""}
+    </section>
+
+    <!-- TAB TRANSAKSI -->
+    <section class="dbs-main-panel"
+      data-dbs-panel="transactions"
+      role="tabpanel"
+      hidden>
+
+      <div class="dbs-quick-stats">
+        <article>
+          <small>Total tunggakan</small>
+          <b>${rupiah(totalRemaining)}</b>
+        </article>
+        <article>
+          <small>Tagihan aktif</small>
+          <b>${bills.length}</b>
+        </article>
+      </div>
+
       <section class="dbs-bills-section">
         <div class="dbs-bills-heading">
           <div>
             <span class="eyebrow muted">PEMANTAUAN KEUANGAN</span>
-            <h3>Ringkasan pembayaran</h3>
+            <h3>Transaksi Pembayaran</h3>
           </div>
           <span class="dbs-bills-count">${bills.length} tagihan</span>
         </div>
 
-        <div class="dbs-tabs" role="tablist" aria-label="Informasi pembayaran">
-          <button type="button" class="active" data-dbs-tab="bills">
+        <div class="dbs-payment-tabs" role="tablist"
+          aria-label="Tagihan dan riwayat">
+          <button type="button"
+            class="active"
+            data-dbs-payment-tab="bills">
             Tagihan
           </button>
-          <button type="button" data-dbs-tab="history">
+          <button type="button"
+            data-dbs-payment-tab="history">
             Riwayat (${historyRows.length})
           </button>
         </div>
 
-        <div class="dbs-tab-panel" data-dbs-panel="bills">
+        <div class="dbs-payment-panel"
+          data-dbs-payment-panel="bills">
+
           ${bills.length ? `
             <div class="dbs-bills-total">
               <small>Total seluruh tunggakan</small>
@@ -392,20 +450,29 @@ ${ctx?.role === "petugas"
           <div class="dbs-bills-list">${billHtml}</div>
         </div>
 
-        <div class="dbs-tab-panel" data-dbs-panel="history" hidden>
+        <div class="dbs-payment-panel"
+          data-dbs-payment-panel="history"
+          hidden>
           <div class="dbs-history-list">${historyHtml}</div>
         </div>
       </section>
-
-      ${admin() ? `
-        <div class="dbs-sheet-actions">
-          <button class="btn btn-primary" data-db-edit="${esc(s.id)}">
-            Ubah data santri
-          </button>
-        </div>
-      ` : ""}
     </section>
-  `;
+
+    <!-- TAB KERINGANAN -->
+    <section class="dbs-main-panel"
+      data-dbs-panel="concessions"
+      role="tabpanel"
+      hidden>
+      <div class="dbs-concessions-placeholder">
+        <span class="eyebrow muted">INFORMASI PEMBAYARAN</span>
+        <h3>Data Keringanan</h3>
+        <p>Informasi keringanan anggota akan ditampilkan di bagian ini.</p>
+      </div>
+    </section>
+
+  </section>
+`;
+
 
   $("#dbsSheet")?.remove();
   document.body.append(m);
@@ -443,27 +510,51 @@ async function context(user) {
   };
 }
 document.addEventListener("click",e=>{
-  const tab = e.target.closest("[data-dbs-tab]");
- if (tab) {
-   e.preventDefault();
+const tab = e.target.closest("[data-dbs-tab]");
+if (tab) {
+  e.preventDefault();
 
-   const sheet = tab.closest("#dbsSheet");
-   if (!sheet) return;
+  const sheet = tab.closest("#dbsSheet");
+  if (!sheet) return;
 
-   const selected = tab.dataset.dbsTab;
+  const selected = tab.dataset.dbsTab;
 
-   sheet.querySelectorAll("[data-dbs-tab]").forEach(button => {
-     button.classList.toggle(
-       "active",
-       button.dataset.dbsTab === selected
-     );
-   });
+  sheet.querySelectorAll("[data-dbs-tab]").forEach(button => {
+    const active = button.dataset.dbsTab === selected;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
 
-   sheet.querySelectorAll("[data-dbs-panel]").forEach(panel => {
-     panel.hidden = panel.dataset.dbsPanel !== selected;
-   });
+  sheet.querySelectorAll(".dbs-main-panel").forEach(panel => {
+    panel.hidden = panel.dataset.dbsPanel !== selected;
+  });
 
-   return;
+  return;
+}
+
+const paymentTab = e.target.closest("[data-dbs-payment-tab]");
+if (paymentTab) {
+  e.preventDefault();
+
+  const section = paymentTab.closest(".dbs-bills-section");
+  if (!section) return;
+
+  const selected = paymentTab.dataset.dbsPaymentTab;
+
+  section.querySelectorAll("[data-dbs-payment-tab]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.dbsPaymentTab === selected
+    );
+  });
+
+  section.querySelectorAll("[data-dbs-payment-panel]").forEach(panel => {
+    panel.hidden = panel.dataset.dbsPaymentPanel !== selected;
+  });
+
+  return;
+}
+
  }
 
  const downloadQr = e.target.closest("[data-dbs-download-qr]");
