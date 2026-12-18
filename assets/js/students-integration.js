@@ -126,43 +126,6 @@ async function save(form){
 
 async function detail(id) {
   const shared = await window.SPS_CORE.getContext({ refresh: true });
- // Pencarian langsung pada tabel riwayat transaksi Detail Profile.
-const historySearch = $("#dbsHistorySearch", m);
-const historyBody = $("#dbsHistoryRows", m);
-
-if (historySearch && historyBody) {
-  historySearch.addEventListener("input", () => {
-    const keyword = historySearch.value.trim().toLowerCase();
-    let visible = 0;
-
-    historyBody.querySelectorAll("tr[data-history-search]").forEach(row => {
-      const match = row.dataset.historySearch.includes(keyword);
-      row.hidden = !match;
-      if (match) visible++;
-    });
-
-    let empty = historyBody.querySelector(".dbs-history-search-empty");
-
-    if (!visible && keyword) {
-      if (!empty) {
-        empty = document.createElement("tr");
-        empty.className = "dbs-history-search-empty";
-        empty.innerHTML = `
-          <td colspan="6">
-            <div class="dbs-history-empty">
-              <b>Data tidak ditemukan</b>
-              <small>Coba kata kunci nama, NIK, NIS, atau transaksi lainnya.</small>
-            </div>
-          </td>
-        `;
-        historyBody.append(empty);
-      }
-      empty.hidden = false;
-    } else if (empty) {
-      empty.hidden = true;
-    }
-  });
-}
   ctx = {
     userId: shared.userId,
     institutionId: shared.institutionId,
@@ -630,6 +593,43 @@ m.innerHTML = `
 
   $("#dbsSheet")?.remove();
   document.body.append(m);
+ // Pencarian langsung pada tabel riwayat transaksi Detail Profile.
+const historySearch = $("#dbsHistorySearch", m);
+const historyBody = $("#dbsHistoryRows", m);
+
+if (historySearch && historyBody) {
+  historySearch.addEventListener("input", () => {
+    const keyword = historySearch.value.trim().toLowerCase();
+    let visible = 0;
+
+    historyBody.querySelectorAll("tr[data-history-search]").forEach(row => {
+      const match = row.dataset.historySearch.includes(keyword);
+      row.hidden = !match;
+      if (match) visible++;
+    });
+
+    let empty = historyBody.querySelector(".dbs-history-search-empty");
+
+    if (!visible && keyword) {
+      if (!empty) {
+        empty = document.createElement("tr");
+        empty.className = "dbs-history-search-empty";
+        empty.innerHTML = `
+          <td colspan="6">
+            <div class="dbs-history-empty">
+              <b>Data tidak ditemukan</b>
+              <small>Coba kata kunci nama, NIK, NIS, atau transaksi lainnya.</small>
+            </div>
+          </td>
+        `;
+        historyBody.append(empty);
+      }
+      empty.hidden = false;
+    } else if (empty) {
+      empty.hidden = true;
+    }
+  });
+}
    const qrTarget = $("#dbsQrCanvas", m);
 
   if (window.QRCode && qrTarget && barcode) {
