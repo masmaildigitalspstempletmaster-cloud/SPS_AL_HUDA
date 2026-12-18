@@ -126,7 +126,43 @@ async function save(form){
 
 async function detail(id) {
   const shared = await window.SPS_CORE.getContext({ refresh: true });
+ // Pencarian langsung pada tabel riwayat transaksi Detail Profile.
+const historySearch = $("#dbsHistorySearch", m);
+const historyBody = $("#dbsHistoryRows", m);
 
+if (historySearch && historyBody) {
+  historySearch.addEventListener("input", () => {
+    const keyword = historySearch.value.trim().toLowerCase();
+    let visible = 0;
+
+    historyBody.querySelectorAll("tr[data-history-search]").forEach(row => {
+      const match = row.dataset.historySearch.includes(keyword);
+      row.hidden = !match;
+      if (match) visible++;
+    });
+
+    let empty = historyBody.querySelector(".dbs-history-search-empty");
+
+    if (!visible && keyword) {
+      if (!empty) {
+        empty = document.createElement("tr");
+        empty.className = "dbs-history-search-empty";
+        empty.innerHTML = `
+          <td colspan="6">
+            <div class="dbs-history-empty">
+              <b>Data tidak ditemukan</b>
+              <small>Coba kata kunci nama, NIK, NIS, atau transaksi lainnya.</small>
+            </div>
+          </td>
+        `;
+        historyBody.append(empty);
+      }
+      empty.hidden = false;
+    } else if (empty) {
+      empty.hidden = true;
+    }
+  });
+}
   ctx = {
     userId: shared.userId,
     institutionId: shared.institutionId,
@@ -244,44 +280,109 @@ async function detail(id) {
   }
 
   const historyHtml = historyError
-    ? `<div class="dbs-history-empty">
-         <b>Riwayat belum dapat dimuat</b>
-         <small>${esc(historyError)}</small>
-       </div>`
-    : historyRows.length
-      ? historyRows.map(item => {
-          const allocations = historyMap[item.id] || [];
+  ? `<div class="dbs-history-empty">
+       <b>Riwayat belum dapat dimuat</b>
+       <small>${esc(historyError)}</small>
+     </div>`
+  : `
+    <div class="dbs-history-toolbar">
+      <div>
+        <b>Daftar riwayat pembayaran</b>
+        <small>${historyRows.length} transaksi tersimpan</small>
+      </div>
+      <input
+        type="search"
+        id="dbsHistorySearch"
+        placeholder="Cari nama, NIK, NIS, transaksi..."
+        autocomplete="off"
+        aria-label="Cari riwayat pembayaran"
+      >
+    </div>
 
-          const allocationText = allocations.length
-            ? allocations.map(allocation => {
-                const bill = allocation.bills || {};
-                return `${esc(bill.description || bill.bill_number || "Tagihan")} (${rupiah(allocation.amount)})`;
-              }).join("<br>")
-            : "Rincian tagihan tidak tersedia";
+    <div class="dbs-history-table-wrap">
+      <table class="dbs-history-table">
+        <thead>
+          <tr>
+            <th>TRANSAKSI</th>
+            <th>TANGGAL</th>
+            <th>RINCIAN PEMBAYARAN</th>
+            <th>METODE</th>
+            <th>NOMINAL</th>
+            <th>STATUS</th>
+          </tr>
+        </thead>
+        <tbody id="dbsHistoryRows">
+          ${
+            historyRows.length
+              ? historyRows.map(item => {
+                  const allocations = historyMap[item.id] || [];
 
-          const isPosted = item.status === "posted";
+                  const allocationText = allocations.length
+                    ? allocations.map(allocation => {
+                        const bill = allocation.bills || {};
+                        return `${esc(
+                          bill.description ||
+                          bill.bill_number ||
+                          "Tagihan"
+                        )} (${rupiah(allocation.amount)})`;
+                      }).join("<br>")
+                    : "Rincian tagihan tidak tersedia";
 
-          return `
-            <article class="dbs-history-item">
-              <div class="dbs-history-top">
-                <div>
-                  <b>${esc(item.transaction_number || "Transaksi")}</b>
-                  <small>${esc(item.payment_date || "Tanggal tidak tersedia")}</small>
-                </div>
-                <span class="dbs-history-status ${isPosted ? "posted" : "void"}">
-                  ${isPosted ? "Tercatat" : "Dibatalkan"}
-                </span>
-              </div>
-              <strong>${rupiah(item.amount)}</strong>
-              <small>Metode: ${item.payment_method === "cash" ? "Tunai" : "Transfer"}</small>
-              <small>${allocationText}</small>
-            </article>
-          `;
-        }).join("")
-      : `<div class="dbs-history-empty">
-           <b>Belum ada riwayat pembayaran</b>
-           <small>Transaksi santri akan muncul di sini setelah pembayaran dicatat.</small>
-         </div>`;
+                  const isPosted = item.status === "posted";
+
+                  const searchable = [
+                    item.transaction_number,
+                    item.payment_date,
+                    item.payment_method,
+                    item.status,
+                    s.full_name,
+                    s.student_code,
+                    s.nis,
+                    s.nik,
+                    ...allocations.flatMap(allocation => [
+                      allocation.bills?.description,
+                      allocation.bills?.bill_number
+                    ])
+                  ].filter(Boolean).join(" ").toLowerCase();
+
+                  return `
+                    <tr data-history-search="${esc(searchable)}">
+                      <td>
+                        <b>${esc(item.transaction_number || "Transaksi")}</b>
+                      </td>
+                      <td>${esc(item.payment_date || "—")}</td>
+                      <td>${allocationText}</td>
+                      <td>
+                        ${item.payment_method === "cash"
+                          ? "Tunai"
+                          : "Transfer"}
+                      </td>
+                      <td><b>${rupiah(item.amount)}</b></td>
+                      <td>
+                        <span class="dbs-history-status ${
+                          isPosted ? "posted" : "void"
+                        }">
+                          ${isPosted ? "Tercatat" : "Dibatalkan"}
+                        </span>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")
+              : `<tr>
+                   <td colspan="6">
+                     <div class="dbs-history-empty">
+                       <b>Belum ada riwayat pembayaran</b>
+                       <small>
+                         Transaksi akan muncul di sini setelah pembayaran dicatat.
+                       </small>
+                     </div>
+                   </td>
+                 </tr>`
+          }
+        </tbody>
+      </table>
+    </div>
+  `;
 
   const barcode = s.barcode_value || s.student_code;
   const billHtml = bills.length
@@ -322,11 +423,13 @@ ${ctx?.role === "petugas"
           : ""}
       </article>
     `).join("")
-    : `<div class="dbs-bills-empty">
-         <span>✓</span>
-         <b>Tidak ada tagihan tertunggak</b>
-         <small>Semua tagihan santri sudah lunas atau belum memiliki tagihan.</small>
-       </div>`;
+    : `<div class="dbs-premium-empty">
+     <span class="dbs-empty-icon">✓</span>
+     <b>Tidak ada tagihan tertunggak</b>
+     <small>
+       Semua tagihan santri sudah lunas atau belum memiliki tagihan.
+     </small>
+   </div>`;
 
   const m = document.createElement("div");
   m.id = "dbsSheet";
@@ -421,21 +524,24 @@ m.innerHTML = `
       ` : ""}
 
       <details class="dbs-qr-panel">
-        <summary>
-          <span>
-            <small>IDENTITAS DIGITAL</small>
-            <b>QR Code</b>
-          </span>
-          <span class="dbs-tab-hint">Lihat QR +</span>
-        </summary>
-        <div class="dbs-qr-content">
-          <div id="dbsQrCanvas"></div>
-          <b>${esc(barcode)}</b>
-          <button type="button" class="btn btn-outline" data-dbs-download-qr>
-            Unduh QR Code
-          </button>
-        </div>
-      </details>
+  <summary>
+    <span>
+      <small>IDENTITAS DIGITAL</small>
+      <b>QR Code</b>
+    </span>
+    <span class="dbs-qr-toggle" aria-hidden="true">
+      <span class="dbs-qr-arrow">⌄</span>
+    </span>
+  </summary>
+
+  <div class="dbs-qr-content">
+    <div id="dbsQrCanvas"></div>
+    <b>${esc(barcode)}</b>
+    <button type="button" class="btn btn-outline" data-dbs-download-qr>
+      Unduh QR Code
+    </button>
+  </div>
+</details>
 
       ${admin() ? `
         <div class="dbs-sheet-actions">
