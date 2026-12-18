@@ -645,7 +645,7 @@ async function load() {
         x.valid_from <= currentDate &&
         (!x.valid_until || x.valid_until >= currentDate)
       );
-
+      $(".sc-student-section", sheet)?.remove();
       const section = document.createElement("section");
       section.className = "sc-student-section";
 
@@ -694,51 +694,59 @@ async function load() {
     }
   }
 
-  async function openStudentForm(studentId) {
-    if (ctx?.role !== "admin") return;
+async function openStudentForm(studentId) {
+  if (ctx?.role !== "admin") return;
 
-    try {
-      const student = students.find(x => x.id === studentId);
-
-      if (!student) {
-        const { data, error } = await db.from("students")
+  try {
+    const [studentResult, paymentResult, ruleResult] =
+      await Promise.all([
+        db.from("students")
           .select("id,full_name,student_code,status")
           .eq("id", studentId)
           .eq("institution_id", ctx.institutionId)
-          .single();
+          .single(),
 
-        if (error) throw error;
-        students.push(data);
-      }
-
-      if (!paymentTypes.length) {
-        const { data, error } = await db.from("payment_types")
+        db.from("payment_types")
           .select("id,name,amount,is_active")
-          .eq("institution_id", ctx.institutionId);
+          .eq("institution_id", ctx.institutionId)
+          .eq("is_active", true)
+          .order("name"),
 
-        if (error) throw error;
-        paymentTypes = data || [];
-      }
+        db.from("student_payment_concessions")
+          .select(`
+            id,student_id,payment_type_id,
+            valid_from,valid_until,is_active
+          `)
+          .eq("institution_id", ctx.institutionId)
+      ]);
 
-      const { data, error } = await db
-        .from("student_payment_concessions")
-        .select("student_id,payment_type_id,valid_from,valid_until,is_active")
-        .eq("institution_id", ctx.institutionId);
+    if (studentResult.error) throw studentResult.error;
+    if (paymentResult.error) throw paymentResult.error;
+    if (ruleResult.error) throw ruleResult.error;
 
-      if (error) throw error;
+    students = [
+      ...students.filter(x => x.id !== studentId),
+      studentResult.data
+    ];
 
-      rows = rows = data || [];.map(x => ({
-        ...x,
-        student_id: x.student_id
-      }));
+    paymentTypes = paymentResult.data || [];
+    rows = ruleResult.data || [];
 
-      const s = students.find(x => x.id === studentId);
-      openForm(studentId);
-    } catch (error) {
-      console.error(error);
-      toast(error.message || "Formulir gagal dibuka.", "error");
+    if (!paymentTypes.length) {
+      toast("Belum ada jenis pembayaran aktif.", "error");
+      return;
     }
+
+    openForm(studentId);
+
+  } catch (error) {
+    console.error("Form keringanan santri:", error);
+    toast(
+      error.message || "Formulir gagal dibuka.",
+      "error"
+    );
   }
+}
 
 
 async function prepareForm() {
