@@ -232,3 +232,158 @@
     grid-template-columns: 1fr;
   }
 }
+/* =========================================
+   SPS BRAND - DETAIL SANTRI V1
+   ========================================= */
+
+.sps-v1-sheet-card {
+  color: var(--ink, #1b2a3a);
+  background: var(--white, #fff);
+}
+
+.sps-v1-sheet-head h2 {
+  color: var(--navy, #10243a);
+}
+
+.sps-v1-profile {
+  background: var(--teal-soft, #e8f4f0);
+  border: 1px solid #d8ebe4;
+  margin: 12px 0;
+}
+
+.sps-v1-avatar {
+  background: var(--navy, #10243a);
+  color: var(--gold, #d5aa55);
+}
+
+.sps-v1-profile h3 {
+  color: var(--navy, #10243a);
+}
+
+.sps-v1-detail-grid {
+  gap: 7px;
+}
+
+.sps-v1-detail-grid > div {
+  padding: 9px 11px;
+  border-color: var(--line, #e7ebf0);
+  background: #fff;
+  border-radius: 10px;
+}
+
+.sps-v1-detail-grid small {
+  color: var(--muted, #718096);
+}
+
+.sps-v1-detail-grid b {
+  color: var(--navy, #10243a);
+}
+
+.sps-v1-admin-actions {
+  margin: 10px 0 15px;
+  padding: 0 0 13px;
+  border-bottom: 1px solid var(--line, #e7ebf0);
+  border-top: 0;
+}
+
+.sps-v1-admin-actions .btn-primary {
+  background: var(--teal, #247a69);
+  color: #fff;
+}
+
+.sps-v1-admin-actions .btn-outline {
+  border-color: var(--teal, #247a69);
+  color: var(--teal, #247a69);
+  background: var(--teal-soft, #e8f4f0);
+}
+
+/* Panel QR dan riwayat */
+
+.sps-v1-collapsible {
+  margin-top: 12px;
+  border: 1px solid var(--line, #e7ebf0);
+  border-radius: 13px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.sps-v1-collapsible > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sps-v1-collapsible > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sps-v1-collapsible > summary h3 {
+  margin: 4px 0 0;
+  color: var(--navy, #10243a);
+}
+
+.sps-v1-toggle-label {
+  color: var(--teal, #247a69);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sps-v1-collapsible[open] > summary {
+  background: var(--teal-soft, #e8f4f0);
+  border-bottom: 1px solid var(--line, #e7ebf0);
+}
+
+.sps-v1-qr-section {
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+}
+
+.sps-v1-history-section {
+  margin: 0;
+  padding: 12px;
+}
+
+.sps-v1-history-section .sps-v1-section-head {
+  margin-bottom: 10px;
+}
+
+.sps-v1-count {
+  background: var(--teal-soft, #e8f4f0);
+  color: var(--teal, #247a69);
+}
+
+.sps-v1-qr-card {
+  border-color: var(--line, #e7ebf0);
+}
+
+.sps-v1-qr-card .btn-outline {
+  color: var(--teal, #247a69);
+  border-color: var(--teal, #247a69);
+}
+
+@media(max-width: 480px) {
+  .sps-v1-admin-actions {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .sps-v1-admin-actions button {
+    font-size: 11px;
+    padding: 10px 8px;
+  }
+
+  .sps-v1-collapsible > summary {
+    padding: 12px;
+  }
+
+  .sps-v1-detail-grid > div {
+    padding: 9px;
+  }
+}
