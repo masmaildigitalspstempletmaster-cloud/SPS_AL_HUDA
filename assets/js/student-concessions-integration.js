@@ -683,9 +683,8 @@ async function load() {
         `}
       `;
 
-      const anchor = $(".dbs-bills-section", sheet);
-      if (anchor) anchor.before(section);
-      else $(".dbs-sheet-card", sheet)?.append(section);
+      const anchor = $('[data-dbs-panel="concessions"]', sheet);
+if (anchor) anchor.append(section);
 
       sheet.dataset.scLoaded = "true";
     } catch (error) {
