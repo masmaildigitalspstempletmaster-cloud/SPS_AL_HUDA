@@ -202,6 +202,7 @@ ${ctx?.role === "petugas"
   const m = document.createElement("div");
   m.id = "dbsSheet";
   m.className = "dbs-sheet";
+  m.dataset.studentId = s.id;
 
   m.innerHTML = `
     <section class="dbs-sheet-card">
