@@ -343,18 +343,6 @@
 
   window.addEventListener("click", async event => {
     const detailButton = event.target.closest("[data-db-detail]");
-    if (detailButton) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      try {
-        await openStudentDetail(detailButton.dataset.dbDetail);
-      } catch (error) {
-        console.error(error);
-        toast(error.message || "Detail santri gagal dimuat.", "error");
-      }
-      return;
-    }
-
     if (event.target.closest("[data-sps-v1-close]")) {
       closeStudentSheet();
       return;
