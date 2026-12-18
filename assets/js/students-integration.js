@@ -509,53 +509,173 @@ async function context(user) {
     institutionName: shared.institutionName
   };
 }
-document.addEventListener("click",e=>{
-const tab = e.target.closest("[data-dbs-tab]");
-if (tab) {
-  e.preventDefault();
 
-  const sheet = tab.closest("#dbsSheet");
-  if (!sheet) return;
+document.addEventListener("click", e => {
+  const target = e.target instanceof Element
+    ? e.target
+    : e.target?.parentElement;
 
-  const selected = tab.dataset.dbsTab;
+  if (!target) return;
 
-  sheet.querySelectorAll("[data-dbs-tab]").forEach(button => {
-    const active = button.dataset.dbsTab === selected;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-selected", String(active));
-  });
+  // TAB UTAMA: Profil, Transaksi, Keringanan
+  const tab = target.closest("[data-dbs-tab]");
+  if (tab) {
+    e.preventDefault();
 
-  sheet.querySelectorAll(".dbs-main-panel").forEach(panel => {
-    panel.hidden = panel.dataset.dbsPanel !== selected;
-  });
+    const sheet = tab.closest("#dbsSheet");
+    if (!sheet) return;
 
-  return;
-}
+    const selected = tab.dataset.dbsTab;
 
-const paymentTab = e.target.closest("[data-dbs-payment-tab]");
-if (paymentTab) {
-  e.preventDefault();
+    sheet.querySelectorAll("[data-dbs-tab]").forEach(button => {
+      const active = button.dataset.dbsTab === selected;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+    });
 
-  const section = paymentTab.closest(".dbs-bills-section");
-  if (!section) return;
+    sheet.querySelectorAll(".dbs-main-panel").forEach(panel => {
+      panel.hidden = panel.dataset.dbsPanel !== selected;
+    });
 
-  const selected = paymentTab.dataset.dbsPaymentTab;
+    return;
+  }
 
-  section.querySelectorAll("[data-dbs-payment-tab]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.dbsPaymentTab === selected
-    );
-  });
+  // TAB DALAM TRANSAKSI: Tagihan dan Riwayat
+  const paymentTab = target.closest("[data-dbs-payment-tab]");
+  if (paymentTab) {
+    e.preventDefault();
 
-  section.querySelectorAll("[data-dbs-payment-panel]").forEach(panel => {
-    panel.hidden = panel.dataset.dbsPaymentPanel !== selected;
-  });
+    const section = paymentTab.closest(".dbs-bills-section");
+    if (!section) return;
 
-  return;
-}
+    const selected = paymentTab.dataset.dbsPaymentTab;
 
- }
+    section.querySelectorAll("[data-dbs-payment-tab]").forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.dbsPaymentTab === selected
+      );
+    });
+
+    section.querySelectorAll("[data-dbs-payment-panel]").forEach(panel => {
+      panel.hidden = panel.dataset.dbsPaymentPanel !== selected;
+    });
+
+    return;
+  }
+
+  // UNDUH QR
+  const downloadQr = target.closest("[data-dbs-download-qr]");
+  if (downloadQr) {
+    e.preventDefault();
+
+    const qr = $("#dbsQrCanvas");
+    const canvas = qr?.querySelector("canvas");
+    const image = qr?.querySelector("img");
+    const source = canvas?.toDataURL("image/png") || image?.src;
+
+    if (!source) {
+      toast("QR Code belum tersedia.", "error");
+      return;
+    }
+
+    const link = document.createElement("a");
+    link.href = source;
+    link.download = `QR-${$("#dbsSheet")?.dataset.studentId || "santri"}.png`;
+    link.click();
+    return;
+  }
+
+  // MENU DATA SANTRI
+  const nav = target.closest('#mainNav [data-page="students"]');
+  if (nav) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    navActive();
+    term = "";
+    filter = "semua";
+    load();
+    return;
+  }
+
+  // TAMBAH SANTRI
+  if (target.closest("[data-db-add]")) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    openForm();
+    return;
+  }
+
+  // CATAT PEMBAYARAN
+  const pay = target.closest("[data-dbs-pay-bill]");
+  if (pay) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const studentId = pay.dataset.dbsPayStudent;
+    const billId = pay.dataset.dbsPayBill;
+
+    if (typeof window.SPS_OPEN_PAYMENT_FOR_STUDENT !== "function") {
+      toast("Modul pembayaran belum siap. Muat ulang halaman.", "error");
+      return;
+    }
+
+    $("#dbsSheet")?.remove();
+
+    window.SPS_OPEN_PAYMENT_FOR_STUDENT(studentId, billId)
+      .catch(err => {
+        console.error(err);
+        toast(err.message || "Halaman pembayaran gagal dibuka.", "error");
+      });
+
+    return;
+  }
+
+  // BUKA DETAIL SANTRI
+  const detailButton = target.closest("[data-db-detail]");
+  if (detailButton) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    detail(detailButton.dataset.dbDetail);
+    return;
+  }
+
+  // EDIT SANTRI
+  const editButton = target.closest("[data-db-edit]");
+  if (editButton) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const student = rows.find(x => x.id === editButton.dataset.dbEdit);
+    $("#dbsSheet")?.remove();
+    openForm(student);
+    return;
+  }
+
+  // TUTUP FORM
+  if (target.closest("[data-db-close]")) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeForm();
+    return;
+  }
+
+  // TUTUP DETAIL
+  if (
+    target.closest("[data-db-sheet-close]") ||
+    target.id === "dbsSheet"
+  ) {
+    $("#dbsSheet")?.remove();
+    return;
+  }
+
+  // COBA MUAT ULANG
+  if (target.closest("[data-db-retry]")) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    load();
+  }
+}, true);
 
  const downloadQr = e.target.closest("[data-dbs-download-qr]");
  if (downloadQr) {
