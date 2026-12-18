@@ -677,9 +677,14 @@ async function load() {
             </small>
           </article>
         `).join("") : `
-          <div class="sc-empty">
-            Tidak ada keringanan yang sedang berlaku.
-          </div>
+          <div class="dbs-premium-empty">
+  <span class="dbs-empty-icon">％</span>
+  <b>Belum ada keringanan aktif</b>
+  <small>
+    Informasi keringanan akan muncul di sini apabila sudah tersedia
+    dan sedang berlaku.
+  </small>
+</div>
         `}
       `;
 
