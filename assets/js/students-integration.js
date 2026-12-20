@@ -1,25 +1,41 @@
 
 (() => { "use strict"; const cfg = window.SUPABASE_CONFIG; if (!window.supabase || !cfg) { console.error("Supabase SDK/config tidak ditemukan."); return; } const db = window.SPS_CORE.db; const $ = (s, r = document) => r.querySelector(s); const esc = (v) => String(v ?? "").replace( /[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", }[c]) ); const clean = (v) => String(v ?? "").trim() || null; let ctx = null, rows = [], term = "", filter = "semua", editId = null, busy = false, timer = null; function toast(msg, type = "success") { const r = $("#toastRegion"); if (!r) { alert(msg); return; } const e = document.createElement("div"); e.className = "toast " + type; e.textContent = msg; r.append(e); setTimeout(() => e.remove(), 3500); } function admin() { return ctx?.role === "admin"; } function initials(n) { return String(n || "?") .split(/\s+/) .slice(0, 2) .map((x) => x[0] || "") .join("") .toUpperCase(); } function shell(body) { return `<div class="page-heading"><div><span class="eyebrow muted">DATA MASTER</span><h1>Data Santri</h1><p>Data identitas santri yang tersimpan di database lembaga.</p></div><div class="heading-actions">${ admin() ? '<button class="btn btn-primary" data-db-add>＋ Tambah santri</button>' : "" }</div></div>${body}`; } function navActive() { const c = $("#breadcrumbPage"); if (c) c.textContent = "Data Santri"; document .querySelectorAll("#mainNav [data-page]") .forEach((x) => x.classList.toggle("active", x.dataset.page === "students") ); $("#sidebar")?.classList.remove("open"); $(".mobile-overlay")?.classList.remove("active"); } function loading() { const p = $("#pageContent"); if (p) p.innerHTML = shell( '<section class="panel dbs-loading"><i></i><b>Memuat data santri...</b><small>Mengambil data dari Supabase.</small></section>' ); } function errorPage(msg) { const p = $("#pageContent"); if (p) p.innerHTML = shell( `<section class="panel dbs-error"><b>Data santri belum dapat dimuat</b><p>${esc( msg )}</p><button class="btn btn-primary" data-db-retry>Coba lagi</button></section>` ); } function badge(s) { const label = { aktif: "Aktif", nonaktif: "Nonaktif", lulus: "Lulus", keluar: "Keluar", }; return `<span class="status ${ s === "aktif" ? "success" : s === "nonaktif" ? "warning" : "info" }">${esc(label[s] || s || "—")}</span>`; } function render() { const p = $("#pageContent"); if (!p) return; const list = rows.filter((x) => filter === "semua" || x.status === filter); const tr = list.length ? list .map( (s) => `<tr><td><div class="person-cell"><span class="mini-avatar">${esc( initials(s.full_name) )}</span><div><b>${esc(s.full_name)}</b><small>${esc( s.student_code )}</small></div></div></td><td>${esc(s.nis || "—")}</td><td>${esc( s.class_name || "—" )}</td><td>${esc(s.room_name || "—")}</td><td>${badge( s.status )}</td><td><button class="table-action" data-db-detail="${esc( s.id )}">Lihat detail</button></td></tr>` ) .join("") : `<tr><td colspan="6"><div class="dbs-empty"><b>${ term ? "Santri tidak ditemukan" : "Belum ada data santri" }</b><small>${ term ? "Coba kata kunci lain." : "Tambahkan data santri pertama untuk mulai menggunakan modul ini." }</small></div></td></tr>`; p.innerHTML = shell( `<div class="stats-grid dbs-stats"><article class="stat-card"><div class="stat-label">Data sesuai filter</div><div class="stat-value">${ list.length }</div><div class="stat-foot">Maksimal 200 data ditampilkan</div></article><article class="stat-card"><div class="stat-label">Santri aktif</div><div class="stat-value">${ list.filter((x) => x.status === "aktif").length }</div><div class="stat-foot">Dari hasil yang ditampilkan</div></article></div><div class="panel table-panel"><div class="table-toolbar dbs-toolbar"><div><h3>Daftar santri</h3><p class="muted tiny">${ list.length } data · ${esc( ctx?.institutionName || "Lembaga" )}</p></div><div class="toolbar-controls"><input class="search-input" id="dbsSearch" type="search" placeholder="Cari nama, kode, NIS, NIK, kamar..." value="${esc( term )}"><select class="select-small" id="dbsFilter"><option value="semua" ${ filter === "semua" ? "selected" : "" }>Semua status</option><option value="aktif" ${ filter === "aktif" ? "selected" : "" }>Aktif</option><option value="nonaktif" ${ filter === "nonaktif" ? "selected" : "" }>Nonaktif</option><option value="lulus" ${ filter === "lulus" ? "selected" : "" }>Lulus</option><option value="keluar" ${ filter === "keluar" ? "selected" : "" }>Keluar</option></select></div></div><div class="table-scroll"><table><thead><tr><th>NAMA SANTRI</th><th>NIS</th><th>KELAS</th><th>KAMAR</th><th>STATUS</th><th>DETAIL</th></tr></thead><tbody>${tr}</tbody></table></div><div class="dbs-foot">Data berasal dari Supabase. Data santri tidak dihapus permanen melalui modul ini agar riwayat tetap aman.</div></div>` ); }
  
+
 async function load() {
   const requestId = ++load.requestId;
 
+  // Tampilkan indikator sejak awal, termasuk saat mengambil konteks login.
+  loading();
+
+  const withTimeout = (promise, label, ms = 15000) =>
+    Promise.race([
+      promise,
+      new Promise((_, reject) =>
+        setTimeout(
+          () => reject(new Error(
+            `${label} melewati batas waktu ${ms / 1000} detik. Periksa koneksi atau respons Supabase.`
+          )),
+          ms
+        )
+      )
+    ]);
+
   try {
-    // Pastikan konteks lembaga sudah siap sebelum mengambil data.
     if (!ctx?.institutionId) {
-      await context({ id: "page-load" });
+      await withTimeout(
+        context({ id: "page-load" }),
+        "Pemeriksaan sesi dan lembaga"
+      );
     }
 
     if (requestId !== load.requestId) return;
 
     if (!ctx?.institutionId) {
-      errorPage(
+      throw new Error(
         "Konteks lembaga tidak tersedia. Silakan keluar lalu masuk kembali."
       );
-      return;
     }
-
-    loading();
 
     let q = db
       .from("students")
@@ -31,43 +47,46 @@ async function load() {
       .order("full_name")
       .limit(200);
 
-    const t = term
+    const keyword = term
       .replace(/[,.()%_*]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
 
-    if (t) {
-      const v = `%${t}%`;
+    if (keyword) {
+      const value = `%${keyword}%`;
 
       q = q.or([
-        `full_name.ilike.${v}`,
-        `student_code.ilike.${v}`,
-        `nis.ilike.${v}`,
-        `nik.ilike.${v}`,
-        `class_name.ilike.${v}`,
-        `room_name.ilike.${v}`,
-        `parent_name.ilike.${v}`,
+        `full_name.ilike.${value}`,
+        `student_code.ilike.${value}`,
+        `nis.ilike.${value}`,
+        `nik.ilike.${value}`,
+        `class_name.ilike.${value}`,
+        `room_name.ilike.${value}`,
+        `parent_name.ilike.${value}`
       ].join(","));
     }
 
-    const { data, error, count } = await q;
+    const result = await withTimeout(
+      q,
+      "Pengambilan daftar santri"
+    );
 
-    // Abaikan hasil permintaan lama.
     if (requestId !== load.requestId) return;
 
-    if (error) throw error;
+    if (result.error) throw result.error;
 
-    rows = data || [];
+    rows = result.data || [];
     render();
 
-    if (count > 200) {
-      const foot = $(".dbs-foot");
+    if (result.count > 200) {
+      const foot = document.querySelector(".dbs-foot");
 
       if (foot) {
         foot.textContent =
-          `Menampilkan 200 dari ${count} data. Gunakan pencarian untuk mempersempit hasil.`;
+          `Menampilkan 200 dari ${result.count} data. Gunakan pencarian untuk mempersempit hasil.`;
       }
     }
+
   } catch (error) {
     if (requestId !== load.requestId) return;
 
@@ -75,7 +94,7 @@ async function load() {
 
     errorPage(
       error.message ||
-      "Terjadi kesalahan saat mengambil data santri."
+      "Data santri gagal dimuat. Silakan coba kembali."
     );
   }
 }
