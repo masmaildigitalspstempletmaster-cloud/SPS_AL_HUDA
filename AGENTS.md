@@ -29,13 +29,18 @@ Dokumen ini berlaku untuk ChatGPT, Claude, Gemini, Copilot, dan AI lain yang bek
 - Catat asumsi dan hal yang belum diverifikasi.
 - Jangan mengulang pertanyaan yang jawabannya sudah tercatat.
 
-## 4. Cara bekerja
-- Kerjakan satu tujuan kecil dalam satu tahap.
-- Utamakan perubahan minimal dan mudah ditinjau.
-- Untuk perubahan kode, jelaskan file yang akan diubah, alasan, dampak, dan cara verifikasi sebelum mengubahnya.
+4. Cara bekerja
+
+- Gabungkan beberapa pekerjaan yang saling berkaitan dalam satu tahap apabila aman dan efisien.
+- Berikan instruksi secara berurutan, lengkap, dan praktis.
+- Utamakan perubahan minimal yang mudah ditinjau.
+- Jangan memecah pekerjaan menjadi banyak balasan jika dapat diselesaikan dalam satu instruksi yang jelas.
+- Untuk perubahan kode, jelaskan file yang diubah, alasan, dampak, dan cara verifikasi.
 - Untuk perubahan database, tampilkan SQL lengkap untuk ditinjau dan tunggu persetujuan.
-- Jangan menjalankan SQL mutasi saat tugas hanya audit atau dokumentasi.
+- Jangan menjalankan SQL mutasi saat tugas hanya audit.
 - Jangan menandai pengujian berhasil kecuali benar-benar dijalankan dan hasilnya tersedia.
+- Jangan mengulang pemeriksaan yang masih valid tanpa alasan teknis.
+- Tetap pisahkan pekerjaan apabila perubahan berisiko saling bertabrakan atau membutuhkan hasil pengujian sebelumnya.
 
 ## 5. Git dan pergantian AI
 - Jangan langsung bekerja di `main` untuk perubahan besar.
