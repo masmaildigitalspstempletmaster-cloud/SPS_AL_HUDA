@@ -254,6 +254,67 @@ AI yang mengembangkan SPS wajib:
 9. Menjelaskan pengujian yang perlu dilakukan setelah perubahan.
 10. Memperbarui dokumentasi apabila standar UI berubah.
 
+16. Standar Dashboard Premium dan Responsif
+
+Dashboard SPS harus dikembangkan dengan tampilan premium, profesional, informatif, dan responsif.
+
+Referensi desain resmi:
+"docs/dashboard-responsive-reference.jpg"
+
+Referensi tersebut memperlihatkan konsep dashboard pada tiga perangkat:
+
+- HP (smartphone).
+- Tablet.
+- Desktop.
+
+Ketentuan desain:
+
+A. Tampilan visual
+
+- Gunakan tipografi modern, mudah dibaca, dan memiliki hierarki yang jelas.
+- Gunakan kartu statistik dengan tata letak rapi.
+- Gunakan ikon yang konsisten.
+- Gunakan sudut kartu, bayangan, dan jarak antarelemen secara proporsional.
+- Hindari tampilan terlalu padat dan dekorasi berlebihan.
+
+B. Warna dan tema
+
+- Seluruh warna dashboard wajib mengikuti pengaturan tema yang dipilih Admin.
+- Jangan mengunci dashboard pada warna tertentu.
+- Perubahan tema oleh Admin harus diterapkan secara konsisten pada komponen dashboard.
+- Pastikan teks dan grafik tetap memiliki kontras yang baik.
+
+C. Informasi dan visualisasi
+Dashboard dapat menampilkan informasi yang relevan sesuai role, seperti:
+
+- Total santri.
+- Tagihan aktif.
+- Total pembayaran.
+- Tunggakan.
+- Grafik pembayaran dan tagihan.
+- Diagram status tagihan.
+- Aktivitas terbaru.
+- Informasi penting dan pengingat jatuh tempo.
+
+Angka, grafik, dan persentase wajib berasal dari data aktual. Jangan menggunakan angka contoh sebagai data produksi.
+
+D. Responsivitas
+
+- Desktop: manfaatkan ruang layar untuk menampilkan statistik, grafik, dan aktivitas secara terstruktur.
+- Tablet: sesuaikan jumlah kolom dan ukuran komponen agar tetap nyaman.
+- HP: susun konten secara vertikal, prioritaskan informasi utama, dan gunakan navigasi yang mudah disentuh.
+- Grafik harus tetap terbaca pada layar kecil.
+- Tidak boleh ada elemen penting yang terpotong atau bertumpuk.
+
+E. Ketentuan implementasi
+
+- Referensi gambar adalah acuan visual, bukan gambar pengganti dashboard.
+- Dashboard harus dibangun menggunakan komponen HTML, CSS, dan JavaScript yang berfungsi.
+- Grafik harus menampilkan data aktual dari sumber yang benar.
+- Setiap role hanya boleh melihat informasi sesuai hak aksesnya.
+- Perubahan dashboard tidak boleh merusak menu, fitur, atau pengaturan tema yang sudah berjalan.
+- Penyempurnaan dilakukan setelah memeriksa implementasi dashboard yang sekarang.
+
 ---
 
 Dokumen ini menjadi acuan UI/UX SPS. Jika ada konflik antara tampilan dan aturan bisnis, aturan bisnis dalam "BUSINESS_RULES.md" harus tetap dipertahankan.
