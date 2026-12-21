@@ -81,8 +81,6 @@ Setiap AI yang melanjutkan proyek wajib:
 
 Jangan mengulang pemeriksaan yang masih valid tanpa alasan teknis.
 
-Jangan mengulang pemeriksaan yang masih valid tanpa alasan teknis.
-
 5. Gambaran Modul Aplikasi
 
 Modul aplikasi mencakup:
