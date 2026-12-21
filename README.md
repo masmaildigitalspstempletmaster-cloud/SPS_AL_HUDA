@@ -1,67 +1,200 @@
-# SPS Al-Huda — Sistem Pembayaran Santri
+SPS Al-Huda — Sistem Pembayaran Santri
 
-Repository ini berisi aplikasi web SPS Al-Huda. Dokumentasi ini disusun dari audit read-only repository dan Supabase pada 19 Desember 2026. Status yang belum memiliki bukti langsung ditandai secara eksplisit.
+Repository ini berisi aplikasi SPS (Sistem Pembayaran Santri) Al-Huda yang dikembangkan oleh Mas Mail Digital.
 
-## Repository dan deployment
-- Repository: https://github.com/masmaildigitalspstempletmaster-cloud/SPS_AL_HUDA
-- Branch yang diaudit: `main`
-- Alamat GitHub Pages yang tercatat dalam konteks project: https://masmaildigitalspstempletmaster-cloud.github.io/SPS_AL_HUDA/
-- GitHub Pages: metadata repository menunjukkan aktif; keberhasilan deployment/akses langsung belum diverifikasi dalam audit ini.
+Dokumentasi repository menjadi pedoman utama bagi seluruh AI dan pengembang. Semua pekerjaan wajib mengikuti aturan pada "AGENTS.md", keputusan pada "DECISIONS.md", serta status dan bukti pemeriksaan terbaru.
 
-## Teknologi yang ditemukan
-- Frontend: HTML5, CSS, JavaScript browser.
+1. Identitas dan Deployment
+
+- Produk: SPS MASTER TEMPLATE — Sistem Pembayaran Santri.
+- Pengembang: Mas Mail Digital.
+- Lembaga saat ini: Al-Huda.
+- Repository: "masmaildigitalspstempletmaster-cloud/SPS_AL_HUDA".
+- Branch utama: "main".
+- Hosting: GitHub Pages.
+- Supabase project: "DATABASE_AL_HUDA".
+- Supabase Project ID: "ctnoeyzthhemozomwimd".
+
+URL aplikasi:
+https://masmaildigitalspstempletmaster-cloud.github.io/SPS_AL_HUDA/
+
+2. Teknologi
+
+Teknologi utama yang digunakan:
+
+- Frontend: HTML, CSS, dan JavaScript.
 - Backend: Supabase.
-- Database: PostgreSQL 17, region Singapore.
-- Client SDK: `@supabase/supabase-js` v2 melalui CDN.
-- Edge Functions: Deno/TypeScript.
-- Library CDN lain yang direferensikan: JSZip 3.10.1, QRCode.js 1.0.0, html5-qrcode 2.3.8.
+- Database: PostgreSQL.
+- Client SDK: Supabase JavaScript SDK v2.
+- Server-side: Supabase Edge Functions.
+- Hosting frontend: GitHub Pages.
 
-Tidak ditemukan `package.json`, lockfile, test runner, atau workflow GitHub Actions pada pohon repository yang diaudit.
+Periksa implementasi aktual sebelum menambahkan teknologi, dependensi, atau sistem build baru.
 
-## Struktur utama
-```text
-.
-├── index.html
-├── README.md
-├── AGENTS.md
-├── PROJECT_STATUS.md
-├── TASKS.md
-├── DECISIONS.md
-├── CHANGELOG.md
-├── HANDOVER.md
-├── PANDUAN-PENGGUNA-FINAL-V1.md
-├── SPS_MASTER_WORKLOG.md
-├── assets/
-│   ├── css/
-│   └── js/
-├── supabase/
-│   └── functions/
-└── docs/
-```
-Dokumen di atas adalah struktur dokumentasi yang diusulkan dalam paket ini. Sebelum disetujui dan diunggah, sebagian file dokumentasi tersebut memang belum ada di repository.
+3. Struktur Dokumentasi
 
-## Fitur/modul yang teridentifikasi
-Modul frontend meliputi autentikasi, konteks akses, dashboard, data santri, petugas/tim, jenis pembayaran, tagihan bulanan, transaksi pembayaran, keuangan, laporan, pengaturan, tampilan, audit aktivitas, pemantauan kapasitas, dan backup ZIP. Daftar ini adalah inventaris modul berdasarkan nama file dan referensi `index.html`, bukan sertifikasi bahwa seluruh alur fitur telah lulus uji.
+Dokumentasi proyek dibagi berdasarkan tanggung jawab:
 
-## Supabase
-- Project ID: `ctnoeyzthhemozomwimd` (identifier project, bukan kredensial).
-- 11 tabel pada schema `public` terinventarisasi.
-- Semua 11 tabel tersebut dilaporkan mengaktifkan RLS.
-- 5 Edge Functions aktif dan sumbernya telah dibandingkan dengan file repository; setelah mengabaikan newline akhir, isinya cocok.
-- 2 bucket Storage ditemukan privat.
-- Dashboard mencatat 4 migration; arsip SQL migration belum ditemukan dalam repository.
+Dokumen utama di root repository
 
-Rincian ada di `docs/DATABASE.md` dan `docs/SECURITY.md`.
+- "AGENTS.md" — instruksi wajib untuk semua AI dan pengembang.
+- "README.md" — gambaran umum proyek.
+- "PROJECT_STATUS.md" — kondisi dan status proyek.
+- "TASKS.md" — daftar pekerjaan lanjutan.
+- "DECISIONS.md" — keputusan resmi pemilik proyek.
+- "HANDOVER.md" — panduan serah terima pekerjaan.
+- "CHANGELOG.md" — riwayat perubahan.
+- "AUDIT_CHECKLIST.md" — daftar pemeriksaan dan bukti verifikasi.
+- "SPS_MASTER_WORKLOG.md" — catatan pekerjaan historis.
+- "PANDUAN-PENGGUNA-FINAL-V1.md" — panduan penggunaan aplikasi.
 
-## Mulai bekerja sebagai AI
-1. Baca `AGENTS.md`.
-2. Baca `PROJECT_STATUS.md`, `TASKS.md`, `DECISIONS.md`, dan `HANDOVER.md`.
-3. Baca dokumen teknis yang sesuai di `docs/`.
-4. Cocokkan status dengan repository dan layanan aktual sebelum mengubah apa pun.
-5. Minta persetujuan pemilik sebelum perubahan kode, database, konfigurasi, deployment, atau tindakan destruktif.
+Dokumentasi teknis di folder docs
 
-## Status project
-Project sudah memiliki frontend dan backend yang terhubung. Audit menemukan pekerjaan dokumentasi, pengarsipan migration, pengujian fungsional, verifikasi deployment, dan peninjauan keamanan yang masih perlu ditindaklanjuti. Lihat `PROJECT_STATUS.md` dan `TASKS.md`.
+- "docs/README.md" — indeks dokumentasi teknis.
+- "docs/ARCHITECTURE.md" — arsitektur aplikasi.
+- "docs/BUSINESS_RULES.md" — aturan bisnis SPS.
+- "docs/BILLING_PAYMENT_FLOW.md" — alur tagihan dan pembayaran.
+- "docs/DATABASE.md" — struktur dan aturan database.
+- "docs/SECURITY.md" — keamanan dan hak akses.
+- "docs/UI_UX_GUIDELINES.md" — pedoman tampilan.
+- "docs/FEATURES.md" — inventaris fitur.
+- "docs/DEPLOYMENT.md" — deployment dan konfigurasi.
+- "docs/OPERATIONS.md" — operasional dan pemeliharaan.
+- "docs/MULTI_AI_WORKFLOW.md" — workflow pengembangan lintas AI.
 
-## Keamanan
-Jangan pernah memasukkan kredensial rahasia ke repository. Publishable key yang memang digunakan di frontend berbeda dari Secret Key/Service Role Key. Backup dapat berisi data pribadi dan harus diperlakukan sebagai data sensitif.
+4. Urutan Wajib AI Sebelum Bekerja
+
+Setiap AI yang melanjutkan proyek wajib:
+
+1. Membaca "AGENTS.md".
+2. Membaca "PROJECT_STATUS.md".
+3. Membaca "DECISIONS.md".
+4. Membaca "HANDOVER.md".
+5. Membaca "TASKS.md".
+6. Membaca "AUDIT_CHECKLIST.md".
+7. Membaca "docs/README.md".
+8. Membaca dokumen teknis yang berkaitan dengan pekerjaan.
+9. Memeriksa kode atau database aktual apabila diperlukan.
+10. Memastikan bukti terbaru sebelum menyatakan pekerjaan berhasil.
+
+Jangan mengulang pemeriksaan yang masih valid tanpa alasan teknis.
+
+5. Gambaran Modul Aplikasi
+
+Modul aplikasi mencakup:
+
+- Autentikasi dan pengelolaan akses.
+- Dashboard.
+- Data santri.
+- Pengelolaan petugas dan tim.
+- Jenis pembayaran.
+- Tagihan.
+- Keringanan.
+- Pencatatan transaksi.
+- Pemasukan dan pengeluaran.
+- Laporan.
+- Pengaturan aplikasi.
+- Riwayat aktivitas.
+- Pemantauan kapasitas.
+- Backup data.
+
+Keberadaan modul atau file bukan bukti bahwa seluruh fitur telah lulus pengujian.
+
+6. Aturan Bisnis Utama
+
+Tagihan
+
+- Tagihan adalah kewajiban pembayaran.
+- Transaksi adalah uang yang benar-benar diterima.
+- Tidak boleh ada tagihan ganda untuk santri, jenis pembayaran, dan periode yang sama.
+- Perubahan nominal jenis pembayaran berlaku untuk tagihan baru.
+- Tagihan lama mempertahankan snapshot nominalnya.
+- Halaman Tagihan menampilkan kewajiban yang sudah jatuh tempo sampai hari ini.
+- Tagihan masa depan tidak ditampilkan sebagai tunggakan.
+- Tanggal wajib bayar bulanan ditentukan oleh Admin.
+
+Keringanan
+
+- Mendukung nominal rupiah dan persentase sesuai jenis yang didukung.
+- Keringanan hanya berlaku pada jenis pembayaran yang dipilih.
+- Mendukung prorata berdasarkan tanggal mulai santri.
+- Prorata menggunakan hari kalender secara inklusif.
+- Nilai keringanan tidak boleh melebihi nominal tagihan.
+- Aturan keringanan yang bertumpang tindih harus dicegah.
+- Perubahan aturan tidak otomatis mengubah snapshot tagihan lama.
+- Pembebasan penuh bukan pendapatan pembayaran.
+
+Pembayaran
+
+- Mendukung pembayaran sebagian.
+- Mendukung alokasi pembayaran ke beberapa tagihan.
+- Koreksi dan pembatalan harus mempertahankan riwayat audit.
+- Status tagihan harus konsisten dengan transaksi dan alokasinya.
+
+Data Santri
+
+- Data santri tidak dihapus hanya karena lulus, keluar, atau tidak aktif.
+- Riwayat keuangan harus tetap dapat ditelusuri.
+
+Rincian lengkap terdapat di "docs/BUSINESS_RULES.md" dan "docs/BILLING_PAYMENT_FLOW.md".
+
+7. Hak Akses
+
+- Admin: pengelolaan utama aplikasi sesuai kewenangannya.
+- Pimpinan: pemantauan dashboard, transaksi, keringanan, dan laporan sesuai kewenangannya.
+- Petugas: pencatatan pembayaran sesuai kewenangannya.
+
+Hak akses wajib diterapkan pada frontend dan database. Menyembunyikan menu saja tidak cukup.
+
+8. Aturan Keamanan
+
+- Jangan menyimpan kredensial rahasia di repository.
+- Jangan memasukkan Secret Key atau Service Role Key ke frontend.
+- Pertahankan RLS sesuai kebutuhan setiap tabel.
+- Jangan mengubah policy, privilege, atau konfigurasi keamanan tanpa pemeriksaan dan persetujuan.
+- Backup yang berisi data santri atau transaksi harus diperlakukan sebagai data sensitif.
+- Jangan mengklaim keamanan sudah terverifikasi tanpa bukti terbaru.
+
+Rincian terdapat di "docs/SECURITY.md".
+
+9. Aturan Pengembangan
+
+1. Utamakan perubahan minimal.
+2. Jangan membangun ulang aplikasi tanpa persetujuan.
+3. Jangan menghapus fitur atau data hanya untuk menghilangkan error.
+4. Jangan mengarang nama file, fungsi, tabel, atau kolom.
+5. Untuk penggantian file, berikan kode lengkap yang siap ditempel.
+6. Untuk perubahan database, berikan SQL lengkap untuk ditinjau.
+7. Jangan melakukan perubahan langsung ke GitHub atau Supabase tanpa izin eksplisit pemilik.
+8. Uji dampak perubahan pada Admin, Pimpinan, dan Petugas.
+9. Jaga kompatibilitas penggunaan melalui perangkat mobile.
+10. Perbarui dokumentasi setelah perubahan penting.
+
+10. Status dan Bukti
+
+Gunakan "PROJECT_STATUS.md", "TASKS.md", dan "AUDIT_CHECKLIST.md" sebagai rujukan status pekerjaan.
+
+Bedakan dengan tegas:
+
+- Kode tersedia.
+- Kode sudah diterapkan.
+- SQL sudah dijalankan.
+- Fitur sudah diuji.
+- Hasil sudah diverifikasi.
+
+Jangan menyatakan fitur berhasil hanya karena kode atau SQL tersedia.
+
+11. Prinsip Utama
+
+SPS dikembangkan dengan menjaga:
+
+- Keamanan data.
+- Ketepatan perhitungan keuangan.
+- Konsistensi database.
+- Kejelasan hak akses.
+- Stabilitas fitur yang sudah berjalan.
+- Kenyamanan penggunaan mobile.
+- Kemudahan pemeliharaan.
+- Kemampuan digunakan kembali sebagai template untuk lembaga lain.
+
+Dokumentasi ini harus selalu disesuaikan dengan kondisi aktual repository dan sistem.
