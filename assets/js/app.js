@@ -92,7 +92,8 @@
     if (breadcrumb) breadcrumb.textContent = pageNames[page] || "Aplikasi";
   }
 
-  function announcePage(page) {
+  
+function announcePage(page) {
   document.dispatchEvent(new CustomEvent("sps:page-rendered", {
     detail: { page, role: state.role }
   }));
@@ -101,20 +102,23 @@
     detail: { page, role: state.role }
   }));
 
-  if (page === "students") {
+  if (page !== "students") return;
+
   const small = document.querySelector(
     "#pageContent .sps-page-loading small"
   );
 
   if (typeof window.SPS_STUDENTS_LOAD === "function") {
-  if (small) {
-    small.textContent = "Modul santri ditemukan. Memulai pemuatan data...";
+    if (small) {
+      small.textContent =
+        "Modul santri ditemukan. Memulai pemuatan data...";
+    }
+
+    console.info("[SPS CHECK] Modul santri berhasil terdaftar.");
+    window.SPS_STUDENTS_LOAD();
+    return;
   }
 
-  console.info("[SPS CHECK] Modul santri berhasil terdaftar.");
-  window.SPS_STUDENTS_LOAD();
-
-} else {
   const diagnosis = {
     supabaseSDK: Boolean(window.supabase),
     supabaseConfig: Boolean(window.SUPABASE_CONFIG),
@@ -126,22 +130,10 @@
   console.error("[SPS CHECK] Diagnosis modul santri:", diagnosis);
 
   if (small) {
-    small.textContent =
-      "DIAGNOSIS: " +
-      JSON.stringify(diagnosis);
+    small.textContent = "DIAGNOSIS: " + JSON.stringify(diagnosis);
   }
-} else {
-    if (small) {
-      small.textContent =
-        "ERROR: Modul SPS_STUDENTS_LOAD tidak ditemukan. File students-integration.js gagal diinisialisasi.";
-    }
+}
 
-    console.error(
-      "[SPS CHECK] SPS_STUDENTS_LOAD tidak ditemukan."
-    );
-  }
-}
-}
 
   function enter(role) {
     if (!menus[role]) {
