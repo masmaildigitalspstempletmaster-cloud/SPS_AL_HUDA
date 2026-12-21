@@ -1,100 +1,270 @@
-# Panduan Pengguna — Sistem Pembayaran Santri
+PANDUAN PENGGUNA SPS
 
-Panduan ringkas ini mengikuti fitur dan alur yang sudah tersedia pada paket frontend FINAL V1. Nama menu dapat mengikuti label yang tampil pada akun dan peran masing-masing.
+Sistem Pembayaran Santri — Al-Huda
 
-## 1. Masuk ke aplikasi
+Pengembang: Mas Mail Digital
 
-1. Buka alamat GitHub Pages yang diberikan administrator pesantren.
-2. Masuk menggunakan email dan password akun Supabase Auth.
-3. Pastikan nama, lembaga, dan peran akun tampil dengan benar.
-4. Jika menu tidak sesuai, keluar lalu masuk kembali menggunakan akun dengan peran yang benar.
+---
 
-Jangan membagikan password, kode rahasia, atau kredensial akun.
+1. Pengenalan SPS
 
-## 2. Peran dan menu
+SPS (Sistem Pembayaran Santri) merupakan aplikasi pengelolaan administrasi pembayaran santri yang membantu lembaga dalam mengelola:
 
-### Admin
-Admin memiliki akses pengelolaan utama, termasuk dashboard, data santri, tim, jenis pembayaran, tagihan, transaksi, keuangan, laporan, pengaturan, dan audit sesuai konfigurasi hak akses aplikasi.
+- Data santri.
+- Jenis pembayaran.
+- Tagihan santri.
+- Keringanan pembayaran.
+- Pencatatan transaksi.
+- Riwayat pembayaran.
+- Pemasukan dan pengeluaran.
+- Dashboard dan laporan.
 
-### Pimpinan
-Menu yang telah dikonfirmasi saat pengujian:
-- Dashboard
-- Data Santri
-- Tim Pembayaran
-- Tagihan SPP
-- Pemasukan & Pengeluaran
-- Laporan
-- Riwayat Transaksi
-- Riwayat Aktivitas
-- Butuh Bantuan
+Aplikasi menyediakan tiga jenis akses utama:
 
-Pimpinan digunakan untuk melihat dan memantau, bukan mencatat pembayaran.
+1. Admin.
+2. Pimpinan.
+3. Petugas.
 
-### Petugas
-Menu yang telah dikonfirmasi saat pengujian:
-- Dashboard Saya
-- Cari Santri
-- Catatan Pembayaran
-- Riwayat Transaksi
-- Butuh Bantuan
+Setiap pengguna hanya dapat mengakses fitur sesuai kewenangannya.
 
-Petugas melakukan pencatatan pembayaran sesuai hak akses yang diberikan.
+2. Cara Login
 
-## 3. Mencari santri dan melihat detail
+Login menggunakan username dan password, bukan email.
 
-1. Buka menu Cari Santri atau menu Data Santri sesuai peran.
-2. Cari santri menggunakan informasi identitas yang tersedia pada kolom pencarian.
-3. Pilih santri untuk membuka detail.
-4. Periksa identitas, foto (jika tersedia), QR/barcode, dan riwayat transaksi.
-5. QR/barcode dapat digunakan sebagai identitas untuk membantu pencarian/pemindaian.
+Langkah login:
 
-Akses kamera memerlukan izin dari browser. Jika kamera tidak terbuka, periksa izin kamera pada Chrome dan pastikan situs dibuka melalui HTTPS.
+1. Buka halaman aplikasi SPS.
+2. Masukkan username.
+3. Masukkan password.
+4. Pilih jenis akses sesuai akun.
+5. Tekan tombol Login.
 
-## 4. Mencatat pembayaran
+Ketentuan username
 
-1. Login sebagai Petugas atau Admin yang memiliki akses pencatatan.
-2. Buka menu pencatatan pembayaran.
-3. Cari dan pilih santri yang benar.
-4. Pilih tagihan yang akan dibayar dan masukkan nominal sesuai pembayaran yang diterima.
-5. Pilih metode pembayaran:
-   - Tunai: catat pembayaran tunai yang benar-benar diterima.
-   - Transfer: unggah bukti transfer sesuai transaksi.
-6. Periksa kembali santri, tagihan, nominal, dan metode pembayaran.
-7. Simpan transaksi.
-8. Periksa transaksi pada menu Riwayat Transaksi.
+Username bersifat case-sensitive.
 
-**Penting:** pencatatan pembayaran mengubah data transaksi/tagihan di database. Jangan membuat transaksi percobaan menggunakan nominal yang tidak benar pada data operasional. Gunakan data uji terpisah jika tersedia.
+Contoh:
 
-## 5. Memeriksa laporan dan aktivitas
+- "Ismail" adalah username yang berbeda dari "ismail".
+- "ismail" berbeda dari "ISMAIL".
 
-- Gunakan Riwayat Transaksi untuk memeriksa transaksi yang tercatat.
-- Gunakan Laporan dan menu keuangan sesuai hak akses untuk memantau rekap.
-- Gunakan Riwayat Aktivitas/Audit untuk meninjau aktivitas pengguna yang tercatat.
+Masukkan username sesuai penulisan yang diberikan Admin.
 
-Selalu cocokkan rekap aplikasi dengan bukti penerimaan dan catatan keuangan lembaga.
+Lupa username
 
-## 6. Pemantauan kapasitas dan backup
+Jika lupa username, gunakan fitur lupa username yang tersedia pada halaman login dan ikuti proses verifikasi OTP melalui email terdaftar.
 
-Fitur pemantauan kapasitas menampilkan informasi penggunaan yang dapat dibaca aplikasi. Untuk kuota resmi, tagihan, dan egress, tetap periksa Dashboard Supabase bagian Usage.
+Lupa password
 
-Fitur backup ZIP untuk Admin mencakup data database dan file dari bucket privat yang didukung. Batas yang tercatat pada dokumentasi audit:
-- Maksimal 200 file.
-- Maksimal total 50 MB.
-- Proses dibatalkan jika tabel atau file gagal diproses.
+Gunakan fitur lupa password pada halaman login.
 
-ZIP backup adalah arsip, **bukan pemulihan otomatis**. Simpan hasil backup di tempat aman dan batasi akses karena dapat berisi data pribadi santri serta informasi pembayaran.
+Ikuti petunjuk pemulihan yang dikirim ke email terdaftar.
 
-## 7. Keamanan dan kebiasaan operasional
+Jangan membagikan kode OTP atau tautan pemulihan kepada orang lain.
 
-- Gunakan akun masing-masing; jangan berbagi akun antarpetugas.
-- Berikan peran sesuai tanggung jawab.
-- Jangan membagikan ZIP backup secara terbuka.
-- Jangan memasukkan Secret Key atau Service Role Key ke file frontend.
-- Buat backup sebelum perubahan besar dan secara berkala.
-- Periksa ulang transaksi setelah disimpan.
-- Logout jika memakai perangkat bersama.
-- Jika menemukan transaksi atau data yang tidak sesuai, hentikan pencatatan pada data tersebut dan laporkan kepada Admin untuk diperiksa.
+3. Hak Akses Pengguna
 
-## 8. Bantuan
+Admin
 
-Saat melaporkan masalah, sertakan nama menu, langkah sebelum masalah muncul, pesan error, dan tangkapan layar yang tidak menampilkan password atau data sensitif. Jangan mengirim kredensial Supabase.
+Admin memiliki kewenangan pengelolaan utama, meliputi:
+
+- Mengelola data santri.
+- Mengelola petugas dan akun pengguna.
+- Mengelola jenis pembayaran.
+- Mengelola tagihan.
+- Mengatur keringanan.
+- Mengelola pengaturan aplikasi.
+- Memantau transaksi.
+- Melihat laporan sesuai kewenangannya.
+
+Pimpinan
+
+Pimpinan memiliki akses pemantauan sesuai kewenangannya, antara lain:
+
+- Melihat dashboard.
+- Memantau data pembayaran.
+- Melihat daftar keringanan.
+- Melihat transaksi.
+- Melihat laporan.
+
+Petugas
+
+Petugas bertugas melakukan pencatatan pembayaran sesuai kewenangannya.
+
+Akses Petugas tidak boleh digunakan untuk mengelola konfigurasi utama aplikasi atau mengubah data yang hanya menjadi kewenangan Admin.
+
+4. Pengelolaan Data Santri
+
+Data santri merupakan data utama dalam SPS.
+
+Informasi santri dapat mencakup:
+
+- Identitas santri.
+- Nomor identitas.
+- Informasi kelas atau kelompok.
+- Status keaktifan.
+- Riwayat tagihan.
+- Riwayat pembayaran.
+- Informasi keringanan.
+
+Ketentuan data santri
+
+Santri yang lulus, keluar, atau tidak aktif tidak boleh langsung dihapus hanya karena statusnya berubah.
+
+Riwayat tagihan dan pembayaran harus tetap dapat ditelusuri.
+
+5. Pengelolaan Jenis Pembayaran
+
+Jenis pembayaran merupakan dasar pembentukan kewajiban pembayaran santri.
+
+Admin bertanggung jawab mengelola:
+
+- Nama pembayaran.
+- Nominal pembayaran.
+- Jenis atau kategori pembayaran.
+- Periode pembayaran.
+- Ketentuan jatuh tempo sesuai konfigurasi sistem.
+
+Perubahan nominal jenis pembayaran berlaku untuk tagihan baru.
+
+Tagihan lama harus mempertahankan snapshot nominal saat tagihan tersebut dibuat.
+
+6. Pengelolaan Tagihan
+
+Tagihan merupakan kewajiban pembayaran santri kepada lembaga.
+
+Halaman Tagihan digunakan untuk memantau kewajiban yang sudah jatuh tempo sampai hari ini.
+
+Ketentuan:
+
+- Tagihan masa depan tidak ditampilkan sebagai tunggakan.
+- Tanggal wajib bayar bulanan ditentukan Admin.
+- Tagihan tidak boleh dibuat ganda untuk santri, jenis pembayaran, dan periode yang sama.
+- Tagihan lama mempertahankan nominal snapshot-nya.
+
+Status tagihan dapat mencerminkan:
+
+- Belum dibayar.
+- Dibayar sebagian.
+- Lunas.
+- Dibebaskan sesuai ketentuan keringanan.
+
+7. Pengelolaan Keringanan
+
+Keringanan digunakan untuk mengurangi kewajiban pembayaran santri sesuai keputusan lembaga.
+
+Jenis keringanan yang didukung sistem dapat mencakup:
+
+- Pengurangan nominal rupiah.
+- Pengurangan persentase.
+- Beasiswa.
+- Pembebasan penuh.
+
+Ketersediaan jenis mengikuti implementasi aplikasi.
+
+Aturan keringanan
+
+1. Keringanan hanya berlaku pada jenis pembayaran yang dipilih.
+2. Prorata tanggal mulai santri diterapkan sesuai aturan sistem.
+3. Perhitungan prorata menggunakan hari kalender secara inklusif.
+4. Nilai keringanan tidak boleh melebihi nominal tagihan.
+5. Aturan keringanan yang bertumpang tindih harus dicegah.
+6. Perubahan keringanan tidak otomatis mengubah snapshot tagihan lama.
+7. Pembebasan penuh bukan pendapatan pembayaran.
+
+Admin bertanggung jawab mengatur keringanan sesuai kebijakan lembaga.
+
+Pimpinan dapat melihat informasi keringanan sesuai kewenangannya.
+
+8. Pencatatan Pembayaran
+
+Pembayaran merupakan uang yang benar-benar diterima oleh lembaga.
+
+Petugas melakukan pencatatan pembayaran melalui fitur yang tersedia.
+
+Alur umum:
+
+1. Cari dan pilih santri.
+2. Periksa kewajiban tagihan santri.
+3. Pilih tagihan yang akan dibayar.
+4. Masukkan nominal pembayaran sesuai uang yang diterima.
+5. Periksa rincian transaksi.
+6. Simpan transaksi.
+7. Pastikan hasil pencatatan berhasil.
+
+Sistem mendukung pembayaran sebagian dan alokasi pembayaran ke beberapa tagihan sesuai fitur yang tersedia.
+
+Ketentuan penting
+
+- Jangan mencatat pembayaran yang belum benar-benar diterima.
+- Pastikan nominal sesuai uang yang diterima.
+- Periksa kembali nama santri dan tagihan.
+- Jangan mencatat transaksi yang sama berulang kali.
+- Koreksi atau pembatalan transaksi harus mengikuti prosedur yang tersedia agar riwayat audit tetap terjaga.
+
+9. Dashboard dan Laporan
+
+Dashboard digunakan untuk memantau kondisi administrasi pembayaran.
+
+Informasi dapat mencakup:
+
+- Ringkasan tagihan.
+- Pembayaran yang diterima.
+- Tunggakan.
+- Statistik pembayaran.
+- Informasi keuangan lainnya.
+
+Laporan digunakan untuk membantu Admin dan Pimpinan mengevaluasi administrasi pembayaran.
+
+Pembebasan tagihan tidak boleh dihitung sebagai pendapatan pembayaran.
+
+10. Keamanan Akun
+
+Setiap pengguna wajib menjaga keamanan akun.
+
+Ketentuan:
+
+- Jangan membagikan username dan password.
+- Jangan membagikan OTP.
+- Gunakan password yang kuat.
+- Logout setelah selesai menggunakan perangkat bersama.
+- Segera laporkan aktivitas mencurigakan kepada Admin.
+
+Perubahan password dilakukan melalui fitur pengaturan akun yang tersedia.
+
+Proses perubahan password membutuhkan verifikasi password lama sesuai implementasi autentikasi.
+
+11. Penggunaan Melalui Perangkat Mobile
+
+SPS dirancang agar dapat digunakan melalui perangkat mobile.
+
+Pengguna disarankan:
+
+- Menggunakan browser yang diperbarui.
+- Memastikan koneksi internet stabil.
+- Tidak menutup halaman ketika transaksi sedang diproses.
+- Memeriksa hasil transaksi sebelum meninggalkan halaman.
+
+Jika halaman mengalami masalah, muat ulang aplikasi dan periksa apakah transaksi sebelumnya sudah tersimpan sebelum mencoba kembali.
+
+12. Penanganan Masalah
+
+Jika mengalami masalah:
+
+1. Catat halaman dan fitur yang bermasalah.
+2. Catat pesan error yang muncul.
+3. Jangan mengulangi transaksi sebelum memastikan status transaksi sebelumnya.
+4. Hubungi Admin atau pengelola aplikasi.
+5. Jangan mencoba mengubah data database sendiri.
+
+Masalah teknis harus diperiksa tanpa mengorbankan data dan riwayat keuangan.
+
+13. Penutup
+
+SPS membantu lembaga mengelola administrasi pembayaran santri secara lebih terstruktur.
+
+Penggunaan aplikasi harus mengikuti aturan lembaga, hak akses pengguna, dan ketentuan bisnis SPS.
+
+SPS — Sistem Pembayaran Santri
+
+Dikembangkan oleh Mas Mail Digital.
