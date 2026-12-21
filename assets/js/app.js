@@ -101,12 +101,30 @@
     detail: { page, role: state.role }
   }));
 
-  if (
-    page === "students" &&
-    typeof window.SPS_STUDENTS_LOAD === "function"
-  ) {
+  if (page === "students") {
+  const small = document.querySelector(
+    "#pageContent .sps-page-loading small"
+  );
+
+  if (typeof window.SPS_STUDENTS_LOAD === "function") {
+    if (small) {
+      small.textContent = "Modul santri ditemukan. Memulai pemuatan data...";
+    }
+
+    console.info("[SPS CHECK] Modul santri berhasil terdaftar.");
+
     window.SPS_STUDENTS_LOAD();
+  } else {
+    if (small) {
+      small.textContent =
+        "ERROR: Modul SPS_STUDENTS_LOAD tidak ditemukan. File students-integration.js gagal diinisialisasi.";
+    }
+
+    console.error(
+      "[SPS CHECK] SPS_STUDENTS_LOAD tidak ditemukan."
+    );
   }
+}
 }
 
   function enter(role) {
