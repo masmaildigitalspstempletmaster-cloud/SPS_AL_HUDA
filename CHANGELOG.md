@@ -18,6 +18,17 @@ Status: SELESAI SEBAGIAN
 
 Dokumentasi yang telah disusun atau diperbarui
 
+- "AGENTS.md"
+- "README.md"
+- "PROJECT_STATUS.md"
+- "TASKS.md"
+- "DECISIONS.md"
+- "HANDOVER.md"
+- "CHANGELOG.md"
+- "AUDIT_CHECKLIST.md"
+- "SPS_MASTER_WORKLOG.md"
+- "PANDUAN-PENGGUNA-FINAL-V1.md"
+- "docs/README.md"
 - "docs/BUSINESS_RULES.md"
 - "docs/BILLING_PAYMENT_FLOW.md"
 - "docs/UI_UX_GUIDELINES.md"
@@ -28,9 +39,12 @@ Dokumentasi yang telah disusun atau diperbarui
 - "docs/DEPLOYMENT.md"
 - "docs/OPERATIONS.md"
 - "docs/MULTI_AI_WORKFLOW.md"
-- "AUDIT_CHECKLIST.md"
-- "DECISIONS.md"
-- "HANDOVER.md"
+
+Tambahan referensi desain dashboard responsif:
+
+- "docs/dashboard-responsive-reference.jpg"
+
+Catatan: referensi dashboard merupakan acuan visual. Implementasi dashboard responsif masih termasuk pekerjaan penyempurnaan, bukan perubahan fitur yang sudah selesai.
 
 Tujuan
 
