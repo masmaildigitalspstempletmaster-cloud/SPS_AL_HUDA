@@ -10,7 +10,7 @@ Dokumen ini berlaku untuk ChatGPT, Claude, Gemini, Copilot, dan AI lain yang bek
 - Bahasa dokumentasi dan komunikasi dengan pemilik: Bahasa Indonesia.
 
 ## 2. Aturan mutlak
-1. Baca `README.md`, `PROJECT_STATUS.md`, `TASKS.md`, `DECISIONS.md`, `HANDOVER.md`, dan dokumen terkait di `docs/` sebelum mengerjakan tugas.
+1. Sebelum mengerjakan tugas, baca dokumentasi dengan urutan: "README.md", "PROJECT_STATUS.md", "DECISIONS.md", "TASKS.md", "HANDOVER.md", "AUDIT_CHECKLIST.md", "docs/README.md", lalu dokumen teknis yang relevan. Baca "CHANGELOG.md", "SPS_MASTER_WORKLOG.md", dan "PANDUAN-PENGGUNA-FINAL-V1.md" jika riwayat perubahan atau panduan pengguna diperlukan.
 2. Jangan membangun ulang aplikasi atau mengganti arsitektur tanpa persetujuan tertulis pemilik.
 3. Jangan mengubah kode, database, konfigurasi, deployment, atau data operasional kecuali tugas dan persetujuannya secara eksplisit mengizinkan.
 4. Jangan melakukan operasi destruktif (DROP, DELETE massal, TRUNCATE, reset, force-push, penghapusan file) tanpa persetujuan eksplisit.
