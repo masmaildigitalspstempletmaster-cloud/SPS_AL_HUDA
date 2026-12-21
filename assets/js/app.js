@@ -93,13 +93,21 @@
   }
 
   function announcePage(page) {
-    document.dispatchEvent(new CustomEvent("sps:page-rendered", {
-      detail: { page, role: state.role }
-    }));
-    document.dispatchEvent(new CustomEvent("sps:restore-page", {
-      detail: { page, role: state.role }
-    }));
+  document.dispatchEvent(new CustomEvent("sps:page-rendered", {
+    detail: { page, role: state.role }
+  }));
+
+  document.dispatchEvent(new CustomEvent("sps:restore-page", {
+    detail: { page, role: state.role }
+  }));
+
+  if (
+    page === "students" &&
+    typeof window.SPS_STUDENTS_LOAD === "function"
+  ) {
+    window.SPS_STUDENTS_LOAD();
   }
+}
 
   function enter(role) {
     if (!menus[role]) {
