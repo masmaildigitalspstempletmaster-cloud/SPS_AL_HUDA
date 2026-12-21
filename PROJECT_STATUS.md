@@ -151,6 +151,17 @@ Jangan mengulang perbaikan tersebut tanpa bukti bahwa masalah muncul kembali.
 
 Dokumen berikut telah disusun atau diperbarui dalam rangka konsolidasi dokumentasi:
 
+- "AGENTS.md"
+- "README.md"
+- "PROJECT_STATUS.md"
+- "TASKS.md"
+- "DECISIONS.md"
+- "HANDOVER.md"
+- "CHANGELOG.md"
+- "AUDIT_CHECKLIST.md"
+- "SPS_MASTER_WORKLOG.md"
+- "PANDUAN-PENGGUNA-FINAL-V1.md"
+- "docs/README.md"
 - "docs/BUSINESS_RULES.md"
 - "docs/BILLING_PAYMENT_FLOW.md"
 - "docs/UI_UX_GUIDELINES.md"
@@ -161,17 +172,14 @@ Dokumen berikut telah disusun atau diperbarui dalam rangka konsolidasi dokumenta
 - "docs/DEPLOYMENT.md"
 - "docs/OPERATIONS.md"
 - "docs/MULTI_AI_WORKFLOW.md"
-- "AUDIT_CHECKLIST.md"
-- "DECISIONS.md"
-- "HANDOVER.md"
-- "CHANGELOG.md"
 
-Dokumen utama yang harus disinkronkan dan dipelihara:
+Dokumen di atas telah disusun atau diperbarui sebagai bagian dari konsolidasi dokumentasi. Penyebutan dalam daftar ini tidak berarti seluruh implementasinya telah diverifikasi.
 
-- "AGENTS.md"
-- "README.md"
-- "TASKS.md"
-- "PROJECT_STATUS.md"
+Status konsolidasi dokumentasi:
+
+- Penyusunan dan pembaruan dokumen: telah dilakukan.
+- Pemeriksaan konsistensi: masih berlangsung.
+- Verifikasi kesesuaian dengan implementasi aktual: dilakukan melalui audit teknis berikutnya.
 
 Pemeriksaan akhir konsistensi seluruh dokumen masih harus dilakukan.
 
