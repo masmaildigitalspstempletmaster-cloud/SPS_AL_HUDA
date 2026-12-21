@@ -66,16 +66,20 @@ Dokumentasi teknis di folder docs
 
 Setiap AI yang melanjutkan proyek wajib:
 
-1. Membaca "AGENTS.md".
-2. Membaca "PROJECT_STATUS.md".
-3. Membaca "DECISIONS.md".
-4. Membaca "HANDOVER.md".
-5. Membaca "TASKS.md".
-6. Membaca "AUDIT_CHECKLIST.md".
-7. Membaca "docs/README.md".
-8. Membaca dokumen teknis yang berkaitan dengan pekerjaan.
-9. Memeriksa kode atau database aktual apabila diperlukan.
-10. Memastikan bukti terbaru sebelum menyatakan pekerjaan berhasil.
+1. Membaca "AGENTS.md" untuk memahami instruksi wajib.
+2. Membaca "README.md" untuk memahami gambaran proyek.
+3. Membaca "PROJECT_STATUS.md" untuk mengetahui kondisi terakhir.
+4. Membaca "DECISIONS.md" untuk memahami keputusan resmi pemilik.
+5. Membaca "TASKS.md" untuk mengetahui pekerjaan terbuka.
+6. Membaca "HANDOVER.md" untuk memahami konteks serah terima.
+7. Membaca "AUDIT_CHECKLIST.md" untuk memahami standar pemeriksaan.
+8. Membaca "docs/README.md" sebagai indeks dokumentasi teknis.
+9. Membaca dokumen teknis yang relevan dengan pekerjaan.
+10. Membaca "CHANGELOG.md" untuk memahami riwayat perubahan.
+11. Memeriksa kode atau database aktual apabila diperlukan.
+12. Memastikan bukti terbaru sebelum menyatakan pekerjaan berhasil.
+
+Jangan mengulang pemeriksaan yang masih valid tanpa alasan teknis.
 
 Jangan mengulang pemeriksaan yang masih valid tanpa alasan teknis.
 
