@@ -22,14 +22,19 @@ Dokumen| Isi dan Fungsi
 
 AI atau pengembang yang baru melanjutkan proyek wajib mengikuti urutan berikut:
 
-1. Baca "../AGENTS.md" untuk memahami instruksi kerja.
-2. Baca "../PROJECT_STATUS.md" untuk memahami kondisi proyek.
-3. Baca "../DECISIONS.md" untuk memahami keputusan resmi pemilik.
-4. Baca "../HANDOVER.md" untuk memahami konteks serah terima.
-5. Baca "../TASKS.md" untuk mengetahui pekerjaan yang masih terbuka.
-6. Baca "../AUDIT_CHECKLIST.md" untuk memahami standar pemeriksaan.
-7. Baca dokumen teknis yang berkaitan dengan pekerjaan.
-8. Periksa implementasi aktual sebelum membuat kesimpulan.
+1. Membaca "../AGENTS.md" untuk memahami instruksi kerja wajib.
+2. Membaca "../README.md" untuk memahami gambaran proyek.
+3. Membaca "../PROJECT_STATUS.md" untuk mengetahui kondisi terakhir proyek.
+4. Membaca "../DECISIONS.md" untuk memahami keputusan resmi pemilik.
+5. Membaca "../TASKS.md" untuk mengetahui pekerjaan yang masih terbuka.
+6. Membaca "../HANDOVER.md" untuk memahami konteks serah terima.
+7. Membaca "../AUDIT_CHECKLIST.md" untuk memahami standar pemeriksaan.
+8. Membaca dokumen teknis yang relevan dengan pekerjaan.
+9. Membaca "../CHANGELOG.md" untuk memahami riwayat perubahan.
+10. Memeriksa kode atau database aktual apabila diperlukan.
+11. Memastikan bukti terbaru sebelum menyatakan pekerjaan berhasil.
+
+Jangan mengulang pemeriksaan yang masih valid tanpa alasan teknis.
 
 3. Panduan Memilih Dokumen
 
