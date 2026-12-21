@@ -29,7 +29,7 @@ Dokumen ini berlaku untuk ChatGPT, Claude, Gemini, Copilot, dan AI lain yang bek
 - Catat asumsi dan hal yang belum diverifikasi.
 - Jangan mengulang pertanyaan yang jawabannya sudah tercatat.
 
-4. Cara bekerja
+## 4. Cara bekerja
 
 - Gabungkan beberapa pekerjaan yang saling berkaitan dalam satu tahap apabila aman dan efisien.
 - Berikan instruksi secara berurutan, lengkap, dan praktis.
