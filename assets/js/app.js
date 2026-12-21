@@ -107,14 +107,30 @@
   );
 
   if (typeof window.SPS_STUDENTS_LOAD === "function") {
-    if (small) {
-      small.textContent = "Modul santri ditemukan. Memulai pemuatan data...";
-    }
+  if (small) {
+    small.textContent = "Modul santri ditemukan. Memulai pemuatan data...";
+  }
 
-    console.info("[SPS CHECK] Modul santri berhasil terdaftar.");
+  console.info("[SPS CHECK] Modul santri berhasil terdaftar.");
+  window.SPS_STUDENTS_LOAD();
 
-    window.SPS_STUDENTS_LOAD();
-  } else {
+} else {
+  const diagnosis = {
+    supabaseSDK: Boolean(window.supabase),
+    supabaseConfig: Boolean(window.SUPABASE_CONFIG),
+    spsCore: Boolean(window.SPS_CORE),
+    spsCoreDB: Boolean(window.SPS_CORE?.db),
+    studentsLoad: typeof window.SPS_STUDENTS_LOAD
+  };
+
+  console.error("[SPS CHECK] Diagnosis modul santri:", diagnosis);
+
+  if (small) {
+    small.textContent =
+      "DIAGNOSIS: " +
+      JSON.stringify(diagnosis);
+  }
+} else {
     if (small) {
       small.textContent =
         "ERROR: Modul SPS_STUDENTS_LOAD tidak ditemukan. File students-integration.js gagal diinisialisasi.";
