@@ -185,12 +185,12 @@ PAY-08| Tagihan exempt tidak masuk daftar pembayaran| BELUM DILAKUKAN|
 K. Dashboard dan Laporan
 
 ID| Item pemeriksaan| Status| Bukti / Catatan
-REP-01| Dashboard menggunakan perhitungan yang benar| BELUM DILAKUKAN| 
-REP-02| Laporan penerimaan sesuai transaksi sah| BELUM DILAKUKAN| 
-REP-03| Tagihan belum dibayar tidak dianggap pendapatan| BELUM DILAKUKAN| 
-REP-04| Pembayaran sebagian dihitung sesuai uang diterima| BELUM DILAKUKAN| 
-REP-05| Keringanan dan exempt tidak dianggap penerimaan| BELUM DILAKUKAN| 
-REP-06| Detail santri dan laporan konsisten| BELUM DILAKUKAN| 
+DASH-01| Dashboard menggunakan perhitungan yang benar| BELUM DILAKUKAN|
+DASH-02| Laporan penerimaan sesuai transaksi sah| BELUM DILAKUKAN|
+DASH-03| Tagihan belum dibayar tidak dianggap pendapatan| BELUM DILAKUKAN|
+DASH-04| Pembayaran sebagian dihitung sesuai uang diterima| BELUM DILAKUKAN|
+DASH-05| Keringanan dan exempt tidak dianggap penerimaan| BELUM DILAKUKAN|
+DASH-06| Detail santri dan laporan konsisten| BELUM DILAKUKAN|
 
 L. UI/UX dan Mobile
 
