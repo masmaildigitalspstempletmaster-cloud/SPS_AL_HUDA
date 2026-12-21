@@ -165,16 +165,18 @@ Instruksi pekerjaan harus praktis dan dapat dilakukan melalui perangkat mobile.
 
 Ketentuan:
 
-1. Berikan satu langkah kerja utama dalam satu balasan.
-2. Hindari pemeriksaan yang tidak diperlukan.
-3. Jangan meminta informasi yang sudah tersedia dalam dokumentasi.
-4. Berikan lokasi file secara tepat.
-5. Jika mengganti file, berikan isi lengkap yang siap ditempel.
-6. Jika memberikan SQL, berikan SQL lengkap dan lokasi eksekusinya.
-7. Jangan meminta penggunaan terminal, Python lokal, atau komputer.
-8. Jangan melakukan perubahan langsung ke GitHub atau Supabase tanpa izin eksplisit.
-9. Jangan meminta screenshot jika informasi dapat diperiksa melalui cara lain.
-10. Setelah pemilik melaporkan hasil, tentukan langkah berikutnya berdasarkan hasil tersebut.
+1. Gabungkan beberapa langkah yang saling berkaitan dalam satu balasan.
+2. Berikan instruksi lengkap, jelas, dan berurutan.
+3. Hindari konfirmasi berulang dan pemeriksaan yang tidak diperlukan.
+4. Jangan meminta informasi yang sudah tersedia dalam dokumentasi.
+5. Berikan lokasi file secara tepat.
+6. Jika mengganti file, berikan isi lengkap yang siap ditempel.
+7. Jika memberikan SQL, berikan SQL lengkap dan lokasi eksekusinya.
+8. Jangan meminta penggunaan terminal, Python lokal, atau komputer.
+9. Jangan melakukan perubahan langsung ke GitHub atau Supabase tanpa izin eksplisit.
+10. Jangan meminta screenshot jika informasi dapat diperiksa melalui cara lain.
+11. Setelah pemilik melaporkan hasil, lanjutkan ke tahap berikutnya berdasarkan hasil tersebut.
+12. Pisahkan langkah hanya jika diperlukan untuk menjaga keamanan, menghindari konflik, atau memverifikasi hasil penting.
 
 9. Prosedur Melanjutkan Pekerjaan
 
