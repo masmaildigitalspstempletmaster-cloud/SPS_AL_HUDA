@@ -277,11 +277,12 @@
       tr.addEventListener("click", () => showRowDetail(tr));
     });
   }
-  function enhance() {
+    function enhance() {
     animateCounters();
     renderDailyChart();
+    bindCardClicks();
+    bindActivityRows();
   }
-
   const observer = new MutationObserver(() => {
     if (document.querySelector(".dsh-stats")) {
       clearTimeout(window.__spsDashTimer);
