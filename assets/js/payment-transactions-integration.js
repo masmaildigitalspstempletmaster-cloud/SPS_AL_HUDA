@@ -834,6 +834,13 @@ if (billViewButton) {
   e.stopImmediatePropagation();
 
   billView = billViewButton.dataset.payBillView;
+  if (billView === "overdue") {
+    bills.forEach((b) => {
+      if (!isBillOverdue(b)) {
+        amounts[b.id] = 0;
+      }
+    });
+  }
   renderEntry();
   return;
 }
