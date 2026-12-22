@@ -52,6 +52,7 @@
     ).toUpperCase();
   let ctx = null,
     mode = "entry",
+    billView = "overdue",
     student = null,
     students = [],
     bills = [],
@@ -213,7 +214,24 @@
       )
       .join("");
   }
+  function isBillOverdue(bill) {
+  if (!bill.due_date) return false;
 
+  const today = new Date();
+  const localToday = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
+
+  return bill.due_date.slice(0, 10) <= localToday;
+}
+
+function visibleBills() {
+  return billView === "all"
+    ? bills
+    : bills.filter(isBillOverdue);
+}
   async function chooseStudent(s, targetBillId = null) {
     student = s;
     amounts = {};
@@ -272,13 +290,23 @@
       throw Error("Tagihan ini sudah lunas atau tidak tersedia lagi.");
     }
 
-    bills.forEach((x) => {
-      amounts[x.id] = targetBillId
-        ? x.id === targetBillId
-          ? x.remaining
-          : 0
-        : x.remaining;
-    });
+    if (targetBillId) {
+  const target = bills.find((x) => x.id === targetBillId);
+
+  if (target && !isBillOverdue(target)) {
+    billView = "all";
+  }
+}
+
+bills.forEach((x) => {
+  amounts[x.id] = targetBillId
+    ? x.id === targetBillId
+      ? x.remaining
+      : 0
+    : isBillOverdue(x)
+      ? x.remaining
+      : 0;
+});
 
     renderEntry();
   }
@@ -289,20 +317,51 @@
   function renderEntry() {
     const p = $("#pageContent");
     if (!p) return;
-    const billHtml = !bills.length
-      ? '<div class="pay-empty">Santri ini belum memiliki tagihan yang masih harus dibayar.</div>'
-      : bills
-          .map(
-            (b) =>
-              `<article class="pay-bill"><div class="pay-bill-head"><div><b>${esc( b.description || b.payment_types?.name || "Tagihan" )}</b><small>${esc(b.bill_number)} · ${ b.period_month ? dateText(b.period_month) : "Tanpa periode" }</small></div><span class="pay-status ${b.status}">${ b.status === "partial" ? "Sebagian" : "Belum dibayar" }</span></div><div class="pay-bill-meta"><span>Total ${rupiah( b.amount )}</span><span>Terbayar ${rupiah(b.paid)}</span><b>Sisa ${rupiah( b.remaining )}</b></div><label class="pay-field"><span>Nominal dibayar untuk tagihan ini</span><input type="number" min="0" max="${ b.remaining }" step="1" inputmode="numeric" data-pay-amount="${ b.id }" value="${ amounts[b.id] || 0 }"><small>Ubah nominal jika pembayaran sebagian; isi 0 jika tidak dibayar sekarang.</small></label></article>`
-          )
-          .join("");
+    const shownBills = visibleBills();
+
+const billHtml = !shownBills.length
+  ? '<div class="pay-empty">Tidak ada tagihan pada tampilan ini.</div>'
+  : shownBills
+      .map(
+        (b) =>
+          `<article class="pay-bill"><div class="pay-bill-head"><div><b>${esc(
+            b.description || b.payment_types?.name || "Tagihan"
+          )}</b><small>${esc(b.bill_number)} · ${
+            b.period_month ? dateText(b.period_month) : "Tanpa periode"
+          }</small></div><span class="pay-status ${
+            b.status
+          }">${
+            b.status === "partial" ? "Sebagian" : "Belum dibayar"
+          }</span></div><div class="pay-bill-meta"><span>Total ${rupiah(
+            b.amount
+          )}</span><span>Terbayar ${rupiah(b.paid)}</span><b>Sisa ${rupiah(
+            b.remaining
+          )}</b></div><small>Jatuh tempo: ${dateText(
+            b.due_date
+          )}</small><label class="pay-field"><span>Nominal dibayar untuk tagihan ini</span><input type="number" min="0" max="${
+            b.remaining
+          }" step="1" inputmode="numeric" data-pay-amount="${
+            b.id
+          }" value="${
+            amounts[b.id] || 0
+          }"><small>Isi 0 jika tidak dibayar sekarang.</small></label></article>`
+      )
+      .join("");
     p.innerHTML =
       heading(
         "Catat pembayaran",
         "Cari santri, pastikan identitasnya, lalu pilih tagihan yang dibayar."
       ) +
-      `<div class="pay-layout"><section class="panel pay-panel"><div class="pay-step"><b>01</b><div><strong>Cari santri</strong><small>Nama, kode santri, NIS, NIK, kamar, kelas, atau wali.</small></div></div><input id="payStudentSearch" class="search-input pay-search" type="search" placeholder="Contoh: Ahmad atau ALH-0001" value="${esc( term )}"><div id="payStudentResults" class="pay-results"></div></section> ${ student ? `<section class="panel pay-panel"><div class="pay-step"><b>02</b><div><strong>Periksa identitas santri</strong><small>Pastikan foto dan data sesuai.</small></div></div><div class="pay-profile">${ student.photoUrl ? `<img src="${esc(student.photoUrl)}" alt="Foto santri">` : `<span class="pay-avatar large">${esc( initials(student.full_name) )}</span>` }<div><h3>${esc(student.full_name)}</h3><p>${esc( student.student_code )} · NIS ${esc(student.nis || "—")}</p><small>${esc( student.class_name || "Kelas —" )} · ${esc( student.room_name || "Kamar —" )}</small></div><button class="btn btn-outline" data-pay-action="change">Ganti</button></div><div class="pay-guardian"><span>Orang tua/wali</span><b>${esc( student.parent_name || "Belum diisi" )}</b><span>Nomor wali</span><b>${esc( student.parent_phone || "—" )}</b></div></section> <section class="panel pay-panel"><div class="pay-step"><b>03</b><div><strong>Pilih tagihan dan nominal</strong><small>Semua tagihan yang belum lunas ditampilkan.</small></div></div>${billHtml}${ bills.length ? `<div class="pay-total"><span>Total pembayaran</span><b id="payTotal">${rupiah( total() )}</b></div>` : "" }</section> ${ bills.length ? `<section class="panel pay-panel"><div class="pay-step"><b>04</b><div><strong>Detail pembayaran</strong><small>Bukti transfer wajib untuk metode transfer.</small></div></div><form id="payForm"><div class="pay-method"><label><input type="radio" name="method" value="cash" checked><span><b>Tunai</b><small>Uang diterima langsung</small></span></label><label><input type="radio" name="method" value="transfer"><span><b>Transfer</b><small>Wajib unggah bukti</small></span></label></div><div class="pay-form-grid"><label class="pay-field"><span>Tanggal dan waktu *</span><input name="payment_date" type="datetime-local" value="${localInputDate()}" required></label><label class="pay-field"><span>Bukti transfer <em id="payProofHint">(wajib jika transfer)</em></span><input name="proof" id="payProof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><small>JPG/PNG/WebP/PDF, maksimal 10 MB.</small></label><label class="pay-field full"><span>Catatan (opsional)</span><textarea name="notes" rows="2" maxlength="1000" placeholder="Keterangan tambahan"></textarea></label></div><div class="pay-submit"><div><small>Petugas pencatat</small><b>${esc( ctx.name )}</b></div><button class="btn btn-primary" id="paySave" type="submit">Simpan pembayaran</button></div><p id="payMessage" class="pay-message" role="status"></p></form></section>` : "" }` : `<section class="panel pay-empty-state"><b>Belum ada santri dipilih</b><p>Pilih santri dari hasil pencarian untuk melihat tagihan.</p></section>` }</div>`;
+      `<div class="pay-layout"><section class="panel pay-panel"><div class="pay-step"><b>01</b><div><strong>Cari santri</strong><small>Nama, kode santri, NIS, NIK, kamar, kelas, atau wali.</small></div></div><input id="payStudentSearch" class="search-input pay-search" type="search" placeholder="Contoh: Ahmad atau ALH-0001" value="${esc( term )}"><div id="payStudentResults" class="pay-results"></div></section> ${ student ? `<section class="panel pay-panel"><div class="pay-step"><b>02</b><div><strong>Periksa identitas santri</strong><small>Pastikan foto dan data sesuai.</small></div></div><div class="pay-profile">${ student.photoUrl ? `<img src="${esc(student.photoUrl)}" alt="Foto santri">` : `<span class="pay-avatar large">${esc( initials(student.full_name) )}</span>` }<div><h3>${esc(student.full_name)}</h3><p>${esc( student.student_code )} · NIS ${esc(student.nis || "—")}</p><small>${esc( student.class_name || "Kelas —" )} · ${esc( student.room_name || "Kamar —" )}</small></div><button class="btn btn-outline" data-pay-action="change">Ganti</button></div><div class="pay-guardian"><span>Orang tua/wali</span><b>${esc( student.parent_name || "Belum diisi" )}</b><span>Nomor wali</span><b>${esc( student.parent_phone || "—" )}</b></div></section> <section class="panel pay-panel"><div class="pay-step"><b>03</b><div><strong>Pilih tagihan dan nominal</strong><small>Petugas dapat membayar tagihan mendatang lebih awal.</small></div></div>
+<div class="toolbar-controls" style="margin-bottom:16px">
+  <button type="button" class="btn ${billView === "overdue" ? "btn-primary" : "btn-outline"}" data-pay-bill-view="overdue">Tunggakan</button>
+  <button type="button" class="btn ${billView === "all" ? "btn-primary" : "btn-outline"}" data-pay-bill-view="all">Semua Tagihan</button>
+</div>
+<div class="pay-hint">
+  ${shownBills.length} tagihan ditampilkan dari ${bills.length} tagihan belum lunas.
+  ${billView === "overdue" ? "Tagihan mendatang disembunyikan." : "Tagihan mendatang juga dapat dipilih untuk pembayaran lebih awal."}
+</div>
+${billHtml}${ bills.length ? `<div class="pay-total"><span>Total pembayaran</span><b id="payTotal">${rupiah( total() )}</b></div>` : "" }</section> ${ bills.length ? `<section class="panel pay-panel"><div class="pay-step"><b>04</b><div><strong>Detail pembayaran</strong><small>Bukti transfer wajib untuk metode transfer.</small></div></div><form id="payForm"><div class="pay-method"><label><input type="radio" name="method" value="cash" checked><span><b>Tunai</b><small>Uang diterima langsung</small></span></label><label><input type="radio" name="method" value="transfer"><span><b>Transfer</b><small>Wajib unggah bukti</small></span></label></div><div class="pay-form-grid"><label class="pay-field"><span>Tanggal dan waktu *</span><input name="payment_date" type="datetime-local" value="${localInputDate()}" required></label><label class="pay-field"><span>Bukti transfer <em id="payProofHint">(wajib jika transfer)</em></span><input name="proof" id="payProof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><small>JPG/PNG/WebP/PDF, maksimal 10 MB.</small></label><label class="pay-field full"><span>Catatan (opsional)</span><textarea name="notes" rows="2" maxlength="1000" placeholder="Keterangan tambahan"></textarea></label></div><div class="pay-submit"><div><small>Petugas pencatat</small><b>${esc( ctx.name )}</b></div><button class="btn btn-primary" id="paySave" type="submit">Simpan pembayaran</button></div><p id="payMessage" class="pay-message" role="status"></p></form></section>` : "" }` : `<section class="panel pay-empty-state"><b>Belum ada santri dipilih</b><p>Pilih santri dari hasil pencarian untuk melihat tagihan.</p></section>` }</div>`;
     renderSearch();
   }
 
@@ -768,7 +827,16 @@
         await voidPayment(v.dataset.payVoid);
         return;
       }
+      const billViewButton = e.target.closest("[data-pay-bill-view]");
 
+if (billViewButton) {
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  billView = billViewButton.dataset.payBillView;
+  renderEntry();
+  return;
+}
       const a = e.target.closest("[data-pay-action]");
       if (!a) return;
 
