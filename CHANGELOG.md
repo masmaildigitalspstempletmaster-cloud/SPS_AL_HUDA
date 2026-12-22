@@ -4,7 +4,7 @@
 - **Perubahan Frontend (`assets/js/payment-transactions-integration.js`):**
   - Reset nominal tagihan mendatang saat berpindah dari tab `Semua Tagihan` ke `Tunggakan` agar `Total pembayaran` selalu sinkron.
   - Menambahkan tombol `+3 bln`, `+6 bln`, dan `+12 bln` pada tab `Semua Tagihan` untuk memanggil `generate_student_future_bills` dan memuat ulang daftar tagihan santri.
-- **Status Audit:** Menunggu pengujian operasional di aplikasi live oleh pemilik (pilih santri → tab `Semua Tagihan` → klik `+6 bln` → pastikan tagihan baru muncul, tidak dobel, dan bisa dibayar).
+- **Status Audit:** VERIFIED (2026-12-22) — Sudah diuji langsung oleh pemilik proyek di aplikasi live dan berjalan sesuai harapan.
 - **Belum Selesai (Berikutnya):** Ekspor skema SQL lengkap ke folder `supabase/migrations/` agar template siap *copy-paste* ke klien baru.
 CHANGELOG — SPS MASTER TEMPLATE
 
