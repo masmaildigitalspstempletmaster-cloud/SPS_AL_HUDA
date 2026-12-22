@@ -181,6 +181,13 @@ PAY-05| Pembayaran tidak melebihi kewajiban tanpa aturan yang sah| BELUM DILAKUK
 PAY-06| Riwayat transaksi dapat ditelusuri| BELUM DILAKUKAN| 
 PAY-07| Pembatalan dan koreksi mempertahankan audit| BELUM DILAKUKAN| 
 PAY-08| Tagihan exempt tidak masuk daftar pembayaran| BELUM DILAKUKAN| 
+PAY-09 | Petugas dapat memilih tampilan tunggakan atau semua tagihan | BELUM DILAKUKAN
+PAY-10 | Database menolak pembayaran tagihan exempt | BELUM DILAKUKAN
+PAY-11 | Pembatalan mempertahankan status exempt | BELUM DILAKUKAN
+PAY-12 | Laporan tunggakan hanya menampilkan tagihan jatuh tempo | BELUM DILAKUKAN
+PAY-13 | Dashboard memisahkan tunggakan dan tagihan mendatang | BELUM DILAKUKAN
+PAY-14 | Laporan pemasukan mengecualikan transaksi void | TERVERIFIKASI SEBAGIAN
+PAY-15 | Riwayat pembatalan mempertahankan alokasi | TERVERIFIKASI SEBAGIAN
 
 K. Dashboard dan Laporan
 
