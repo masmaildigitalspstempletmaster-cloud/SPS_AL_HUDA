@@ -1,3 +1,10 @@
+## 2026-12-22 — Peningkatan UI Modern, Toast/Modal Seragam & Tagihan Otomatis
+
+- **Pembayaran di Muka:** Menambahkan `+3 / +6 / +12 bln` tanpa pop-up konfirmasi browser (`public.generate_student_future_bills`) serta reset nominal saat kembali ke tab `Tunggakan`.
+- **Notifikasi & Konfirmasi Modern (`assets/css/sps-ui.css`, `assets/js/sps-ui.js`):** Menambahkan `SPSUI` toast & modal modern serta override otomatis `window.alert()`.
+- **Tagihan Bulanan Otomatis (Supabase):** Trigger `trg_payment_types_auto_bills` otomatis membuat tagihan bulan berjalan saat jenis pembayaran bulanan baru dibuat/diaktifkan (serta opsi `pg_cron` setiap tanggal 1).
+- **Tema & Formulir Modern (`assets/css/sps-modern-theme.css`):** Sidebar indigo-ungu, 4 kartu statistik gradasi (hijau, biru, ungu, oranye) selaras `docs/dashboard-responsive-reference.jpg`, tombol & input formulir seragam, serta grid 2×2 di HP.
+- **Belum Selesai (Opsional Template):** Ekspor skema SQL lengkap ke `supabase/migrations/` untuk kemudahan instalasi di Supabase klien baru.
 ## 2026-12-22 — Pembayaran di Muka Multi-Bulan & Sinkronisasi Filter Tagihan
 
 - **Perubahan Database (Supabase):** Menambahkan fungsi `private.generate_student_future_bills_core()` dan RPC `public.generate_student_future_bills(p_institution_id, p_student_id, p_months_ahead)` (1–24 bulan) agar Admin & Petugas dapat menyiapkan tagihan bulanan mendatang untuk 1 santri tanpa tagihan ganda (`on conflict do nothing`), tetap menerapkan keringanan, prorata, tanggal wajib bayar, dan audit log.
