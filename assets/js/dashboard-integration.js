@@ -224,7 +224,8 @@ async function getContext() {
       let movements = [];
       let activeStudents = 0;
       let unpaidBills = [];
-      let remainingBills = 0;
+      let remainingOverdueBills = 0;
+      let remainingUpcomingBills = 0;
 
       if (!isPetugas) {
         const [movementRows, studentCount, billRows] = await Promise.all([
@@ -241,11 +242,11 @@ async function getContext() {
             .eq("status", "aktif"),
 
           fetchAll(() => db.from("bills")
-            .select("id,amount,status")
-            .eq("institution_id", institutionId)
-            .gte("period_month", p.start)
-            .lt("period_month", p.end)
-            .in("status", ["unpaid", "partial"]))
+  .select("id,amount,status,due_date")
+  .eq("institution_id", institutionId)
+  .gte("period_month", p.start)
+  .lt("period_month", p.end)
+  .in("status", ["unpaid", "partial"]))
         ]);
 
         if (studentCount.error) throw studentCount.error;
@@ -254,52 +255,70 @@ async function getContext() {
         activeStudents = studentCount.count || 0;
         unpaidBills = billRows;
 
-        // Hitung sisa tagihan berdasarkan alokasi transaksi yang masih aktif.
-        if (unpaidBills.length) {
-          const billIds = unpaidBills.map(x => x.id);
-          const allocationRows = [];
+        
+// Pisahkan tunggakan dan tagihan mendatang berdasarkan tanggal jatuh tempo.
+const now = new Date();
+const todayDate = [
+  now.getFullYear(),
+  String(now.getMonth() + 1).padStart(2, "0"),
+  String(now.getDate()).padStart(2, "0")
+].join("-");
 
-          for (let i = 0; i < billIds.length; i += 100) {
-            const chunk = billIds.slice(i, i + 100);
-            const rows = await fetchAll(() => db.from("transaction_allocations")
-              .select("bill_id,amount,transaction_id")
-              .in("bill_id", chunk));
+if (unpaidBills.length) {
+  const billIds = unpaidBills.map(x => x.id);
+  const allocationRows = [];
 
-            allocationRows.push(...rows);
-          }
+  for (let i = 0; i < billIds.length; i += 100) {
+    const chunk = billIds.slice(i, i + 100);
+    const rows = await fetchAll(() => db.from("transaction_allocations")
+      .select("bill_id,amount,transaction_id")
+      .in("bill_id", chunk));
 
-          const transactionIds = [
-            ...new Set(allocationRows.map(x => x.transaction_id).filter(Boolean))
-          ];
+    allocationRows.push(...rows);
+  }
 
-          const postedIds = new Set();
+  const transactionIds = [
+    ...new Set(allocationRows.map(x => x.transaction_id).filter(Boolean))
+  ];
 
-          for (let i = 0; i < transactionIds.length; i += 100) {
-            const chunk = transactionIds.slice(i, i + 100);
-            const rows = await fetchAll(() => db.from("transactions")
-              .select("id,status")
-              .in("id", chunk)
-              .eq("status", "posted"));
+  const postedIds = new Set();
 
-            rows.forEach(x => postedIds.add(x.id));
-          }
+  for (let i = 0; i < transactionIds.length; i += 100) {
+    const chunk = transactionIds.slice(i, i + 100);
+    const rows = await fetchAll(() => db.from("transactions")
+      .select("id,status")
+      .in("id", chunk)
+      .eq("status", "posted"));
 
-          const allocated = {};
+    rows.forEach(x => postedIds.add(x.id));
+  }
 
-          allocationRows.forEach(row => {
-            if (!postedIds.has(row.transaction_id)) return;
-            allocated[row.bill_id] =
-              (allocated[row.bill_id] || 0) + Number(row.amount || 0);
-          });
+  const allocated = {};
 
-          remainingBills = unpaidBills.reduce((sum, bill) => {
-            return sum + Math.max(
-              0,
-              Number(bill.amount || 0) - (allocated[bill.id] || 0)
-            );
-          }, 0);
-        }
-      }
+  allocationRows.forEach(row => {
+    if (!postedIds.has(row.transaction_id)) return;
+
+    allocated[row.bill_id] =
+      (allocated[row.bill_id] || 0) + Number(row.amount || 0);
+  });
+
+  unpaidBills.forEach(bill => {
+    const remaining = Math.max(
+      0,
+      Number(bill.amount || 0) - (allocated[bill.id] || 0)
+    );
+
+    if (remaining <= 0 || !bill.due_date) return;
+
+    const dueDate = String(bill.due_date).slice(0, 10);
+
+    if (dueDate <= todayDate) {
+      remainingOverdueBills += remaining;
+    } else {
+      remainingUpcomingBills += remaining;
+    }
+  });
+}
 
       const studentIncome = transactions.reduce(
         (sum, row) => sum + Number(row.amount || 0), 0
@@ -403,8 +422,10 @@ async function getContext() {
               "Total pemasukan dikurangi pengeluaran", "◈"),
             stat("Santri aktif", activeStudents,
               "Jumlah santri berstatus aktif", "♙", "blue"),
-            stat("Sisa tagihan bulan ini", money(remainingBills),
-              `${unpaidBills.length} tagihan belum lunas`, "◷", "gold")
+            stat("Tunggakan jatuh tempo", money(remainingOverdueBills),
+  "Sisa tagihan jatuh tempo sampai hari ini", "◷", "gold"),
+stat("Tagihan mendatang", money(remainingUpcomingBills),
+  "Sisa tagihan yang belum jatuh tempo", "▤", "blue")
           ];
 
       $("#pageContent").innerHTML = `
