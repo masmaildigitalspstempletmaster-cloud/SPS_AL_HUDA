@@ -310,26 +310,7 @@ bills.forEach((x) => {
 
     renderEntry();
   }
-    async function generateFutureBills(months) {
-    if (!student?.id) return;
-    if (!confirm(`Siapkan tagihan bulanan untuk ${months} bulan ke depan bagi ${student.full_name}? Tagihan yang sudah ada tidak akan dibuat ulang.`)) {
-      return;
-    }
-    loading(`Menyiapkan tagihan ${months} bulan ke depan...`);
-    try {
-      const { error } = await db.rpc("generate_student_future_bills", {
-        p_institution_id: ctx.institutionId,
-        p_student_id: student.id,
-        p_months_ahead: Number(months),
-      });
-      if (error) throw error;
-      billView = "all";
-      await chooseStudent(student);
-    } catch (err) {
-      alert(err.message || "Gagal menyiapkan tagihan mendatang.");
-      renderEntry();
-    }
-  }
+  
   function total() {
     return Object.values(amounts).reduce((s, v) => s + Number(v || 0), 0);
   }
