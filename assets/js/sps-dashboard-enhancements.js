@@ -1,0 +1,208 @@
+(() => {
+  "use strict";
+
+  const idr = (n) =>
+    new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+    }).format(Number(n || 0));
+
+  function parseNumber(text) {
+    const clean = String(text || "").replace(/[^\d-]/g, "");
+    if (!clean) return null;
+    const val = Number(clean);
+    return Number.isFinite(val) ? val : null;
+  }
+
+  function animateCounters() {
+    document.querySelectorAll(".dsh-stats .stat-value").forEach((el) => {
+      if (el.dataset.spsCounted === "1") return;
+      const raw = el.textContent.trim();
+      const target = parseNumber(raw);
+      if (target === null) return;
+
+      const isCurrency = /rp/i.test(raw);
+      el.dataset.spsCounted = "1";
+      const duration = 900;
+      const start = performance.now();
+
+      function tick(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const current = Math.round(target * eased);
+        el.textContent = isCurrency ? idr(current) : current.toLocaleString("id-ID");
+        if (p < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          el.textContent = raw;
+        }
+      }
+
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function extractDailyData() {
+    const map = {};
+    const rows = document.querySelectorAll("table tbody tr");
+    rows.forEach((tr) => {
+      const tds = tr.querySelectorAll("td");
+      if (tds.length < 5) return;
+      const dateText = (tds[0].textContent || "").trim();
+      const dayMatch = dateText.match(/\b(\d{1,2})\s+[A-Za-z]+/);
+      if (!dayMatch) return;
+      const day = dayMatch[1].padStart(2, "0");
+      const label = dateText.split("\n")[0].trim().slice(0, 6);
+      const isCashFlow = /arus kas/i.test(dateText);
+      const typeText = (tds[2].textContent || "").toLowerCase();
+      const amount = Math.abs(parseNumber(tds[4].textContent) || 0);
+      if (!amount) return;
+
+      if (!map[day]) {
+        map[day] = { day, label: label || day, payment: 0, income: 0, expense: 0 };
+      }
+      if (typeText.includes("pengeluaran")) {
+        map[day].expense += amount;
+      } else if (isCashFlow) {
+        map[day].income += amount;
+      } else {
+        map[day].payment += amount;
+      }
+    });
+
+    return Object.values(map).sort((a, b) => Number(a.day) - Number(b.day));
+  }
+
+  function renderDailyChart() {
+    const stats = document.querySelector(".dsh-stats");
+    if (!stats) return;
+    if (document.getElementById("spsDailyChartPanel")) return;
+
+    const data = extractDailyData();
+    const panel = document.createElement("section");
+    panel.id = "spsDailyChartPanel";
+    panel.className = "sps-chart-panel";
+    panel.innerHTML = `
+      <div class="sps-chart-head">
+        <div>
+          <h3>Grafik Aktivitas Harian</h3>
+          <small>Pembayaran santri (bulanan & lainnya), pemasukan kas, dan pengeluaran.</small>
+        </div>
+        <div class="sps-chart-legend">
+          <span><i style="background:#10b981"></i>Pembayaran Santri</span>
+          <span><i style="background:#3b82f6"></i>Pemasukan Lainnya</span>
+          <span><i style="background:#ef4444"></i>Pengeluaran</span>
+        </div>
+      </div>
+      <div class="sps-chart-scroll">
+        <canvas id="spsDailyChartCanvas" class="sps-chart-canvas"></canvas>
+      </div>
+    `;
+    stats.insertAdjacentElement("afterend", panel);
+
+    const canvas = document.getElementById("spsDailyChartCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    const draw = (progress) => {
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(520, canvas.clientWidth || 520);
+      const h = 240;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { top: 18, right: 16, bottom: 34, left: 54 };
+      const cw = w - pad.left - pad.right;
+      const ch = h - pad.top - pad.bottom;
+
+      if (!data.length) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Belum ada aktivitas transaksi untuk digambar pada bulan ini.", w / 2, h / 2);
+        return;
+      }
+
+      const maxVal = Math.max(
+        100000,
+        ...data.flatMap((d) => [d.payment, d.income, d.expense])
+      );
+
+      // Grid horizontal
+      ctx.strokeStyle = "rgba(100,116,139,0.16)";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#64748b";
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "right";
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + ch - (ch * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(w - pad.right, y);
+        ctx.stroke();
+        const v = Math.round((maxVal * i) / 4);
+        const lbl = v >= 1000000 ? `${(v / 1000000).toFixed(1)}jt` : v >= 1000 ? `${Math.round(v / 1000)}rb` : `${v}`;
+        ctx.fillText(lbl, pad.left - 8, y + 4);
+      }
+
+      const groupW = cw / data.length;
+      const barW = Math.min(18, Math.max(6, (groupW - 14) / 3));
+      const colors = ["#10b981", "#3b82f6", "#ef4444"];
+
+      data.forEach((d, idx) => {
+        const cx = pad.left + idx * groupW + groupW / 2;
+        const vals = [d.payment, d.income, d.expense];
+        const reveal = Math.max(0, Math.min(1, progress * 1.25 - (idx / data.length) * 0.25));
+
+        vals.forEach((val, j) => {
+          const bh = (val / maxVal) * ch * reveal;
+          const x = cx - (barW * 3 + 4) / 2 + j * (barW + 2);
+          const y = pad.top + ch - bh;
+          ctx.fillStyle = colors[j];
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(x, y, barW, Math.max(0, bh), [5, 5, 0, 0]);
+          } else {
+            ctx.rect(x, y, barW, Math.max(0, bh));
+          }
+          ctx.fill();
+        });
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(d.label, cx, h - 12);
+      });
+    };
+
+    const start = performance.now();
+    const animDuration = 1100;
+    function step(now) {
+      const p = Math.min(1, (now - start) / animDuration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      draw(eased);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function enhance() {
+    animateCounters();
+    renderDailyChart();
+  }
+
+  const observer = new MutationObserver(() => {
+    if (document.querySelector(".dsh-stats")) {
+      clearTimeout(window.__spsDashTimer);
+      window.__spsDashTimer = setTimeout(enhance, 120);
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    observer.observe(document.body, { childList: true, subtree: true });
+    setTimeout(enhance, 300);
+  });
+})();
