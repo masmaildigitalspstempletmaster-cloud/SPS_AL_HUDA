@@ -41,19 +41,25 @@ body {
   box-shadow: var(--sps-shadow);
 }
 
-/* 4 Kartu Statistik Gradasi */
+/* Kartu Statistik: 1-4 gradasi warna, 5-7 putih rapi & seragam */
 .dsh-stats .dsh-stat,
 .dsh-stats .stat-card {
-  border: 0 !important;
   border-radius: 18px !important;
-  color: #ffffff !important;
-  box-shadow: 0 14px 28px rgba(30, 27, 75, 0.14);
+  box-shadow: 0 12px 26px rgba(30, 27, 75, 0.08);
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 .dsh-stats .dsh-stat:hover,
 .dsh-stats .stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 18px 34px rgba(30, 27, 75, 0.18);
+  box-shadow: 0 18px 34px rgba(30, 27, 75, 0.14);
+}
+
+/* Hanya kartu 1-4 yang pakai gradasi & teks putih */
+.dsh-stats .dsh-stat:nth-child(-n+4),
+.dsh-stats .stat-card:nth-child(-n+4) {
+  border: 0 !important;
+  color: #ffffff !important;
+  box-shadow: 0 14px 28px rgba(30, 27, 75, 0.14);
 }
 .dsh-stats .dsh-stat:nth-child(1),
 .dsh-stats .stat-card:nth-child(1) {
@@ -71,16 +77,47 @@ body {
 .dsh-stats .stat-card:nth-child(4) {
   background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
 }
-.dsh-stats .dsh-stat .stat-label,
-.dsh-stats .dsh-stat .stat-value,
-.dsh-stats .dsh-stat .stat-foot,
-.dsh-stats .dsh-stat .muted {
+.dsh-stats .dsh-stat:nth-child(-n+4) .stat-label,
+.dsh-stats .dsh-stat:nth-child(-n+4) .stat-value,
+.dsh-stats .dsh-stat:nth-child(-n+4) .stat-foot,
+.dsh-stats .dsh-stat:nth-child(-n+4) .muted {
   color: rgba(255, 255, 255, 0.96) !important;
 }
-.dsh-stats .dsh-stat .stat-icon {
+.dsh-stats .dsh-stat:nth-child(-n+4) .stat-icon {
   background: rgba(255, 255, 255, 0.2) !important;
   color: #ffffff !important;
   border-radius: 12px !important;
+}
+
+/* Kartu 5-7: tetap putih, teks gelap jelas, senada dengan kartu 1-4 */
+.dsh-stats .dsh-stat:nth-child(n+5),
+.dsh-stats .stat-card:nth-child(n+5) {
+  background: #ffffff !important;
+  border: 1px solid rgba(79, 70, 229, 0.14) !important;
+  color: #1e293b !important;
+}
+.dsh-stats .dsh-stat:nth-child(n+5) .stat-label,
+.dsh-stats .dsh-stat:nth-child(n+5) .muted {
+  color: #64748b !important;
+}
+.dsh-stats .dsh-stat:nth-child(n+5) .stat-value {
+  color: #1e1b4b !important;
+}
+.dsh-stats .dsh-stat:nth-child(n+5) .stat-foot {
+  color: #475569 !important;
+}
+.dsh-stats .dsh-stat:nth-child(n+5) .stat-icon {
+  background: #eef2ff !important;
+  color: #4f46e5 !important;
+  border-radius: 12px !important;
+}
+
+/* Kartu nomor 7 paling bawah berada di tengah */
+.dsh-stats .dsh-stat:nth-child(7),
+.dsh-stats .stat-card:nth-child(7) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, calc(50% - 8px));
 }
 
 /* Tombol modern seragam */
