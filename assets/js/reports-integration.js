@@ -563,60 +563,83 @@
       });
   }
 
-  function arrearsRows(filters) {
-    const { start, end, student, type } = filters;
+  
+function arrearsRows(filters) {
+  const { start, end, student, type } = filters;
+  const todayDate = localDate(new Date());
 
-    return reportData.bills
-      .filter(bill => {
-        if (!bill.period_month || !monthInRange(bill.period_month, start, end)) {
-          return false;
-        }
+  return reportData.bills
+    .filter(bill => {
+      // Hanya tagihan yang jatuh tempo sampai hari ini.
+      if (!bill.due_date) return false;
+      if (String(bill.due_date).slice(0, 10) > todayDate) {
+        return false;
+      }
 
-        if (bill.status === "paid") return false;
-        if (student && bill.student_id !== student) return false;
-        if (type && bill.payment_type_id !== type) return false;
+      // Periode laporan tetap mengikuti filter yang dipilih.
+      if (
+        !bill.period_month ||
+        !monthInRange(bill.period_month, start, end)
+      ) {
+        return false;
+      }
 
-        return true;
-      })
-      .map(bill => {
-        const s = reportData.studentMap[bill.student_id];
-        const t = reportData.typeMap[bill.payment_type_id];
+      // Hanya tagihan yang masih memiliki kewajiban pembayaran.
+      if (!["unpaid", "partial"].includes(bill.status)) {
+        return false;
+      }
 
-        const allocations = reportData.allocations.filter(
-          x => x.bill_id === bill.id
-        );
+      if (student && bill.student_id !== student) return false;
+      if (type && bill.payment_type_id !== type) return false;
 
-        const paid = allocations.reduce((sum, allocation) => {
-          const transaction =
-            reportData.transactionMap[allocation.transaction_id];
+      return true;
+    })
+    .map(bill => {
+      const s = reportData.studentMap[bill.student_id];
+      const t = reportData.typeMap[bill.payment_type_id];
 
-          if (transaction?.status !== "posted") return sum;
-          return sum + Number(allocation.amount || 0);
-        }, 0);
+      const allocations = reportData.allocations.filter(
+        x => x.bill_id === bill.id
+      );
 
-        const remaining = Math.max(0, Number(bill.amount || 0) - paid);
+      const paid = allocations.reduce((sum, allocation) => {
+        const transaction =
+          reportData.transactionMap[allocation.transaction_id];
 
-        if (remaining <= 0) return null;
+        if (transaction?.status !== "posted") return sum;
 
-        return {
-          date: bill.period_month,
-          number: bill.bill_number,
-          student: s?.full_name || "Santri tidak ditemukan",
-          studentCode: s?.student_code || s?.nis || "—",
-          className: s?.class_name || "—",
-          room: s?.room_name || "—",
-          category: t?.name || bill.description || "Tagihan",
-          staff: "—",
-          method: "—",
-          status: bill.status === "paid" ? "Lunas" : "Belum lunas",
-          amount: remaining,
-          total: Number(bill.amount || 0),
-          paid,
-          source: "bill"
-        };
-      })
-      .filter(Boolean);
-  }
+        return sum + Number(allocation.amount || 0);
+      }, 0);
+
+      const remaining = Math.max(
+        0,
+        Number(bill.amount || 0) - paid
+      );
+
+      if (remaining <= 0) return null;
+
+      return {
+        date: bill.period_month,
+        number: bill.bill_number,
+        student: s?.full_name || "Santri tidak ditemukan",
+        studentCode: s?.student_code || s?.nis || "—",
+        className: s?.class_name || "—",
+        room: s?.room_name || "—",
+        category: t?.name || bill.description || "Tagihan",
+        staff: "—",
+        method: "—",
+        status: bill.status === "partial"
+          ? "Belum lunas (sebagian)"
+          : "Belum lunas",
+        amount: remaining,
+        total: Number(bill.amount || 0),
+        paid,
+        source: "bill"
+      };
+    })
+    .filter(Boolean);
+}
+
 
   function prepareReport() {
     if (!reportData) return;
