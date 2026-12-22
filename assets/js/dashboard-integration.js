@@ -13,6 +13,9 @@
 
   let ctx = null;
   let loading = false;
+  let selectedOverdueMonth = "all";
+  let overdueItems = [];
+  let overdueMonths = [];
 
   const money = n => new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -60,6 +63,45 @@
         year: "numeric"
       }).format(now)
     };
+  }
+
+  function monthLabel(ym) {
+    const parts = String(ym || "").split("-");
+    const year = Number(parts[0]);
+    const monthIndex = Number(parts[1]) - 1;
+    if (!Number.isFinite(year) || !Number.isFinite(monthIndex) || monthIndex < 0 || monthIndex > 11) {
+      return String(ym || "—");
+    }
+    return new Intl.DateTimeFormat("id-ID", {
+      month: "long",
+      year: "numeric"
+    }).format(new Date(year, monthIndex, 1));
+  }
+
+  function overdueSummary(monthKey = selectedOverdueMonth) {
+    const filtered = monthKey === "all"
+      ? overdueItems
+      : overdueItems.filter(item => item.month === monthKey);
+
+    const total = filtered.reduce((sum, item) => sum + item.remaining, 0);
+    const count = filtered.length;
+    const badge = monthKey === "all" ? "Semua bulan" : monthLabel(monthKey);
+    const note = monthKey === "all"
+      ? `${count} tagihan jatuh tempo · semua bulan`
+      : `${count} tagihan jatuh tempo · ${monthLabel(monthKey)}`;
+
+    return { total, count, badge, note };
+  }
+
+  function updateOverdueCard() {
+    const info = overdueSummary(selectedOverdueMonth);
+    const valueEl = $("#dashOverdueValue");
+    const badgeEl = $("#dashOverdueBadge");
+    const noteEl = $("#dashOverdueNote");
+
+    if (valueEl) valueEl.textContent = money(info.total);
+    if (badgeEl) badgeEl.textContent = info.badge;
+    if (noteEl) noteEl.textContent = info.note;
   }
 
   async function fetchAll(makeQuery) {
@@ -149,16 +191,20 @@ async function getContext() {
       </div>`;
   }
 
-  function stat(label, value, note, icon, color = "") {
+  function stat(label, value, note, icon, color = "", badge = "Bulan ini", ids = {}) {
+    const badgeAttr = ids.badgeId ? ` id="${esc(ids.badgeId)}"` : "";
+    const valueAttr = ids.valueId ? ` id="${esc(ids.valueId)}"` : "";
+    const noteAttr = ids.noteId ? ` id="${esc(ids.noteId)}"` : "";
+
     return `
       <article class="stat-card dsh-stat">
         <div class="stat-top">
           <span class="stat-icon ${color}">${icon}</span>
-          <span class="tiny muted">Bulan ini</span>
+          <span class="tiny muted"${badgeAttr}>${esc(badge)}</span>
         </div>
         <div class="stat-label">${label}</div>
-        <div class="stat-value">${value}</div>
-        <div class="stat-foot">${note}</div>
+        <div class="stat-value"${valueAttr}>${value}</div>
+        <div class="stat-foot"${noteAttr}>${note}</div>
       </article>`;
   }
 
@@ -224,8 +270,10 @@ async function getContext() {
       let movements = [];
       let activeStudents = 0;
       let unpaidBills = [];
-      let remainingOverdueBills = 0;
       let remainingUpcomingBills = 0;
+      let upcomingCount = 0;
+      overdueItems = [];
+      overdueMonths = [];
 
       if (!isPetugas) {
         const [movementRows, studentCount, billRows] = await Promise.all([
@@ -242,11 +290,9 @@ async function getContext() {
             .eq("status", "aktif"),
 
           fetchAll(() => db.from("bills")
-  .select("id,amount,status,due_date")
-  .eq("institution_id", institutionId)
-  .gte("period_month", p.start)
-  .lt("period_month", p.end)
-  .in("status", ["unpaid", "partial"]))
+            .select("id,amount,status,due_date,period_month")
+            .eq("institution_id", institutionId)
+            .in("status", ["unpaid", "partial"]))
         ]);
 
         if (studentCount.error) throw studentCount.error;
@@ -255,70 +301,80 @@ async function getContext() {
         activeStudents = studentCount.count || 0;
         unpaidBills = billRows;
 
-        
-// Pisahkan tunggakan dan tagihan mendatang berdasarkan tanggal jatuh tempo.
-const now = new Date();
-const todayDate = [
-  now.getFullYear(),
-  String(now.getMonth() + 1).padStart(2, "0"),
-  String(now.getDate()).padStart(2, "0")
-].join("-");
+        // Pisahkan seluruh tunggakan jatuh tempo (lintas bulan) dan tagihan mendatang.
+        const now = new Date();
+        const todayDate = [
+          now.getFullYear(),
+          String(now.getMonth() + 1).padStart(2, "0"),
+          String(now.getDate()).padStart(2, "0")
+        ].join("-");
 
-if (unpaidBills.length) {
-  const billIds = unpaidBills.map(x => x.id);
-  const allocationRows = [];
+        if (unpaidBills.length) {
+          const billIds = unpaidBills.map(x => x.id);
+          const allocationRows = [];
 
-  for (let i = 0; i < billIds.length; i += 100) {
-    const chunk = billIds.slice(i, i + 100);
-    const rows = await fetchAll(() => db.from("transaction_allocations")
-      .select("bill_id,amount,transaction_id")
-      .in("bill_id", chunk));
+          for (let i = 0; i < billIds.length; i += 100) {
+            const chunk = billIds.slice(i, i + 100);
+            const rows = await fetchAll(() => db.from("transaction_allocations")
+              .select("bill_id,amount,transaction_id")
+              .in("bill_id", chunk));
 
-    allocationRows.push(...rows);
-  }
+            allocationRows.push(...rows);
+          }
 
-  const transactionIds = [
-    ...new Set(allocationRows.map(x => x.transaction_id).filter(Boolean))
-  ];
+          const transactionIds = [
+            ...new Set(allocationRows.map(x => x.transaction_id).filter(Boolean))
+          ];
 
-  const postedIds = new Set();
+          const postedIds = new Set();
 
-  for (let i = 0; i < transactionIds.length; i += 100) {
-    const chunk = transactionIds.slice(i, i + 100);
-    const rows = await fetchAll(() => db.from("transactions")
-      .select("id,status")
-      .in("id", chunk)
-      .eq("status", "posted"));
+          for (let i = 0; i < transactionIds.length; i += 100) {
+            const chunk = transactionIds.slice(i, i + 100);
+            const rows = await fetchAll(() => db.from("transactions")
+              .select("id,status")
+              .in("id", chunk)
+              .eq("status", "posted"));
 
-    rows.forEach(x => postedIds.add(x.id));
-  }
+            rows.forEach(x => postedIds.add(x.id));
+          }
 
-  const allocated = {};
+          const allocated = {};
 
-  allocationRows.forEach(row => {
-    if (!postedIds.has(row.transaction_id)) return;
+          allocationRows.forEach(row => {
+            if (!postedIds.has(row.transaction_id)) return;
 
-    allocated[row.bill_id] =
-      (allocated[row.bill_id] || 0) + Number(row.amount || 0);
-  });
+            allocated[row.bill_id] =
+              (allocated[row.bill_id] || 0) + Number(row.amount || 0);
+          });
 
-  unpaidBills.forEach(bill => {
-    const remaining = Math.max(
-      0,
-      Number(bill.amount || 0) - (allocated[bill.id] || 0)
-    );
+          const monthSet = new Set();
 
-    if (remaining <= 0 || !bill.due_date) return;
+          unpaidBills.forEach(bill => {
+            const remaining = Math.max(
+              0,
+              Number(bill.amount || 0) - (allocated[bill.id] || 0)
+            );
 
-    const dueDate = String(bill.due_date).slice(0, 10);
+            if (remaining <= 0 || !bill.due_date) return;
 
-    if (dueDate <= todayDate) {
-      remainingOverdueBills += remaining;
-    } else {
-      remainingUpcomingBills += remaining;
-    }
-  });
-}
+            const dueDate = String(bill.due_date).slice(0, 10);
+
+            if (dueDate <= todayDate) {
+              const monthKey = String(bill.period_month || bill.due_date).slice(0, 7);
+              overdueItems.push({ month: monthKey, remaining });
+              monthSet.add(monthKey);
+            } else {
+              remainingUpcomingBills += remaining;
+              upcomingCount += 1;
+            }
+          });
+
+          overdueMonths = [...monthSet].sort((a, b) => b.localeCompare(a));
+        }
+
+        if (selectedOverdueMonth !== "all" && !overdueMonths.includes(selectedOverdueMonth)) {
+          selectedOverdueMonth = "all";
+        }
       }
 
       const studentIncome = transactions.reduce(
@@ -398,6 +454,16 @@ if (unpaidBills.length) {
       ].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 8);
 
       const pRole = ctx.role === "petugas";
+      const overdue = overdueSummary(selectedOverdueMonth);
+
+      const overdueFilterHtml = pRole ? "" : `
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%">
+          <label for="dashOverdueMonth" style="font-size:12px;color:var(--muted,#718096)">Filter tunggakan:</label>
+          <select id="dashOverdueMonth" style="padding:6px 10px;min-height:36px;max-width:100%;border:1px solid var(--border,#e6eaf0);border-radius:8px;background:var(--surface,#fff);color:var(--text,#10243a);font:inherit;font-size:13px">
+            <option value="all"${selectedOverdueMonth === "all" ? " selected" : ""}>Semua bulan</option>
+            ${overdueMonths.map(ym => `<option value="${esc(ym)}"${selectedOverdueMonth === ym ? " selected" : ""}>${esc(monthLabel(ym))}</option>`).join("")}
+          </select>
+        </div>`;
 
       const stats = pRole
         ? [
@@ -422,11 +488,15 @@ if (unpaidBills.length) {
             stat("Saldo bersih", money(net),
               "Total pemasukan dikurangi pengeluaran", "◈"),
             stat("Santri aktif", activeStudents,
-              "Jumlah santri berstatus aktif", "♙", "blue"),
-            stat("Tunggakan jatuh tempo", money(remainingOverdueBills),
-  "Sisa tagihan jatuh tempo sampai hari ini", "◷", "gold"),
-stat("Tagihan mendatang", money(remainingUpcomingBills),
-  "Sisa tagihan yang belum jatuh tempo", "▤", "blue")
+              "Jumlah santri berstatus aktif", "♙", "blue", "Saat ini"),
+            stat("Tunggakan jatuh tempo", money(overdue.total),
+              esc(overdue.note), "◷", "gold", overdue.badge, {
+                badgeId: "dashOverdueBadge",
+                valueId: "dashOverdueValue",
+                noteId: "dashOverdueNote"
+              }),
+            stat("Tagihan mendatang", money(remainingUpcomingBills),
+              `${upcomingCount} tagihan belum jatuh tempo`, "▤", "blue", "Belum jatuh tempo")
           ];
 
       $("#pageContent").innerHTML = `
@@ -436,6 +506,7 @@ stat("Tagihan mendatang", money(remainingUpcomingBills),
           <div class="dsh-period">
             <span>Periode laporan</span>
             <b>${esc(p.label)}</b>
+            ${overdueFilterHtml}
             <small>Data diperbarui saat halaman dimuat atau tombol muat ulang ditekan.</small>
           </div>
 
@@ -493,6 +564,14 @@ stat("Tagihan mendatang", money(remainingUpcomingBills),
     e.stopImmediatePropagation();
     loadDashboard();
   }, true);
+
+  document.addEventListener("change", e => {
+    const select = e.target.closest("#dashOverdueMonth");
+    if (!select) return;
+
+    selectedOverdueMonth = select.value || "all";
+    updateOverdueCard();
+  });
 
   const observer = new MutationObserver(() => {
     ensureDashboard();
