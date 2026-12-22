@@ -199,12 +199,29 @@
     }
   }
 
+    function getCurrentRole() {
+    const bodyText = (document.body.innerText || "").toLowerCase();
+    if (/petugas|kasir/.test((document.querySelector(".sidebar-bottom, .topbar")?.textContent || "").toLowerCase())) {
+      return "petugas";
+    }
+    return "admin_or_pimpinan";
+  }
+
   function guessPageFromCard(card) {
     const label = (card.querySelector(".stat-label")?.textContent || "").toLowerCase();
-    if (/santri/.test(label)) return "students";
-    if (/tagihan|tunggakan|jatuh tempo/.test(label)) return "bills";
+    const role = getCurrentRole();
+
+    // Akses Petugas / Kasir
+    if (role === "petugas") {
+      if (/transaksi hari ini/.test(label)) return "transactions";
+      return "transactions";
+    }
+
+    // Akses Admin & Pimpinan / Pengawas
     if (/pembayaran santri|transaksi/.test(label)) return "transactions";
     if (/pemasukan|pengeluaran|saldo/.test(label)) return "finance";
+    if (/santri/.test(label)) return "students";
+    if (/tagihan|tunggakan|jatuh tempo/.test(label)) return "bills";
     if (/keringanan/.test(label)) return "concessions";
     if (/laporan/.test(label)) return "reports";
     return "reports";
