@@ -1,0 +1,157 @@
+/* SPS Modern Theme — selaras docs/dashboard-responsive-reference.jpg */
+:root {
+  --sps-indigo-dark: #261b5c;
+  --sps-indigo-mid: #3c2d8f;
+  --sps-primary: #4f46e5;
+  --sps-primary-hover: #4338ca;
+  --sps-bg: #f4f6fc;
+  --sps-border: rgba(38, 27, 92, 0.09);
+  --sps-shadow: 0 12px 30px rgba(30, 27, 75, 0.06);
+}
+
+body {
+  background: var(--sps-bg);
+}
+
+/* Sidebar indigo-ungu modern */
+.sidebar {
+  background: linear-gradient(180deg, var(--sps-indigo-dark) 0%, var(--sps-indigo-mid) 100%) !important;
+  color: #f8fafc !important;
+  border-right: 0 !important;
+  box-shadow: 6px 0 24px rgba(24, 18, 58, 0.14);
+}
+.sidebar a,
+.sidebar button,
+.sidebar-brand {
+  color: rgba(248, 250, 252, 0.92) !important;
+}
+.sidebar .active,
+.sidebar [aria-current="page"] {
+  background: linear-gradient(90deg, #4f46e5, #6366f1) !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+}
+
+/* Panel modern */
+.panel {
+  background: #ffffff;
+  border: 1px solid var(--sps-border);
+  border-radius: 18px !important;
+  box-shadow: var(--sps-shadow);
+}
+
+/* 4 Kartu Statistik Gradasi */
+.dsh-stats .dsh-stat,
+.dsh-stats .stat-card {
+  border: 0 !important;
+  border-radius: 18px !important;
+  color: #ffffff !important;
+  box-shadow: 0 14px 28px rgba(30, 27, 75, 0.14);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.dsh-stats .dsh-stat:hover,
+.dsh-stats .stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px rgba(30, 27, 75, 0.18);
+}
+.dsh-stats .dsh-stat:nth-child(1),
+.dsh-stats .stat-card:nth-child(1) {
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+}
+.dsh-stats .dsh-stat:nth-child(2),
+.dsh-stats .stat-card:nth-child(2) {
+  background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+}
+.dsh-stats .dsh-stat:nth-child(3),
+.dsh-stats .stat-card:nth-child(3) {
+  background: linear-gradient(135deg, #7c3aed, #5b21b6) !important;
+}
+.dsh-stats .dsh-stat:nth-child(4),
+.dsh-stats .stat-card:nth-child(4) {
+  background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
+}
+.dsh-stats .dsh-stat .stat-label,
+.dsh-stats .dsh-stat .stat-value,
+.dsh-stats .dsh-stat .stat-foot,
+.dsh-stats .dsh-stat .muted {
+  color: rgba(255, 255, 255, 0.96) !important;
+}
+.dsh-stats .dsh-stat .stat-icon {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+}
+
+/* Tombol modern seragam */
+.btn-primary {
+  background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+  border-color: transparent !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.22);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #4338ca, #4f46e5) !important;
+}
+.btn-outline {
+  border-radius: 12px !important;
+  border-color: #cbd5e1 !important;
+  font-weight: 600 !important;
+  background: #ffffff !important;
+}
+.btn-outline:hover {
+  border-color: var(--sps-primary) !important;
+  color: var(--sps-primary) !important;
+}
+
+/* Formulir modern & seragam */
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="month"],
+input[type="datetime-local"],
+input[type="tel"],
+select,
+textarea,
+.search-input {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px !important;
+  padding: 10px 13px;
+  font-size: 14px;
+  color: #1e293b;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+input:focus,
+select:focus,
+textarea:focus,
+.search-input:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--sps-primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+/* Responsif HP: 2×2 kartu statistik & target sentuh nyaman */
+@media (max-width: 768px) {
+  .dsh-stats {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .dsh-stats .dsh-stat,
+  .dsh-stats .stat-card {
+    padding: 14px !important;
+  }
+  .dsh-stats .dsh-stat .stat-value {
+    font-size: 18px !important;
+  }
+  .btn-primary,
+  .btn-outline {
+    min-height: 42px;
+  }
+}
