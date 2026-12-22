@@ -1,3 +1,11 @@
+## 2026-12-22 — Pembayaran di Muka Multi-Bulan & Sinkronisasi Filter Tagihan
+
+- **Perubahan Database (Supabase):** Menambahkan fungsi `private.generate_student_future_bills_core()` dan RPC `public.generate_student_future_bills(p_institution_id, p_student_id, p_months_ahead)` (1–24 bulan) agar Admin & Petugas dapat menyiapkan tagihan bulanan mendatang untuk 1 santri tanpa tagihan ganda (`on conflict do nothing`), tetap menerapkan keringanan, prorata, tanggal wajib bayar, dan audit log.
+- **Perubahan Frontend (`assets/js/payment-transactions-integration.js`):**
+  - Reset nominal tagihan mendatang saat berpindah dari tab `Semua Tagihan` ke `Tunggakan` agar `Total pembayaran` selalu sinkron.
+  - Menambahkan tombol `+3 bln`, `+6 bln`, dan `+12 bln` pada tab `Semua Tagihan` untuk memanggil `generate_student_future_bills` dan memuat ulang daftar tagihan santri.
+- **Status Audit:** Menunggu pengujian operasional di aplikasi live oleh pemilik (pilih santri → tab `Semua Tagihan` → klik `+6 bln` → pastikan tagihan baru muncul, tidak dobel, dan bisa dibayar).
+- **Belum Selesai (Berikutnya):** Ekspor skema SQL lengkap ke folder `supabase/migrations/` agar template siap *copy-paste* ke klien baru.
 CHANGELOG — SPS MASTER TEMPLATE
 
 Dokumen ini mencatat perubahan penting pada SPS MASTER TEMPLATE, baik perubahan fitur, perbaikan bug, database, keamanan, tampilan, maupun dokumentasi.
