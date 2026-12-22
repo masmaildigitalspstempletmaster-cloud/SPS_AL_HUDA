@@ -310,7 +310,26 @@ bills.forEach((x) => {
 
     renderEntry();
   }
-
+    async function generateFutureBills(months) {
+    if (!student?.id) return;
+    if (!confirm(`Siapkan tagihan bulanan untuk ${months} bulan ke depan bagi ${student.full_name}? Tagihan yang sudah ada tidak akan dibuat ulang.`)) {
+      return;
+    }
+    loading(`Menyiapkan tagihan ${months} bulan ke depan...`);
+    try {
+      const { error } = await db.rpc("generate_student_future_bills", {
+        p_institution_id: ctx.institutionId,
+        p_student_id: student.id,
+        p_months_ahead: Number(months),
+      });
+      if (error) throw error;
+      billView = "all";
+      await chooseStudent(student);
+    } catch (err) {
+      alert(err.message || "Gagal menyiapkan tagihan mendatang.");
+      renderEntry();
+    }
+  }
   function total() {
     return Object.values(amounts).reduce((s, v) => s + Number(v || 0), 0);
   }
@@ -356,6 +375,11 @@ const billHtml = !shownBills.length
 <div class="toolbar-controls" style="margin-bottom:16px">
   <button type="button" class="btn ${billView === "overdue" ? "btn-primary" : "btn-outline"}" data-pay-bill-view="overdue">Tunggakan</button>
   <button type="button" class="btn ${billView === "all" ? "btn-primary" : "btn-outline"}" data-pay-bill-view="all">Semua Tagihan</button>
+  ${billView === "all" ? `
+    <button type="button" class="btn btn-outline" data-pay-future-months="3">+3 bln</button>
+    <button type="button" class="btn btn-outline" data-pay-future-months="6">+6 bln</button>
+    <button type="button" class="btn btn-outline" data-pay-future-months="12">+12 bln</button>
+  ` : ""}
 </div>
 <div class="pay-hint">
   ${shownBills.length} tagihan ditampilkan dari ${bills.length} tagihan belum lunas.
@@ -844,6 +868,13 @@ if (billViewButton) {
   renderEntry();
   return;
 }
+    const futureBtn = e.target.closest("[data-pay-future-months]");
+      if (futureBtn) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        await generateFutureBills(futureBtn.dataset.payFutureMonths);
+        return;
+      }
       const a = e.target.closest("[data-pay-action]");
       if (!a) return;
 
