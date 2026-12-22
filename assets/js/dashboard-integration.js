@@ -319,6 +319,7 @@ if (unpaidBills.length) {
     }
   });
 }
+      }
 
       const studentIncome = transactions.reduce(
         (sum, row) => sum + Number(row.amount || 0), 0
