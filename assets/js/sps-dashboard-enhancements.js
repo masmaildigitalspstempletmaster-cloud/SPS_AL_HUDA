@@ -188,8 +188,16 @@
     }
     requestAnimationFrame(step);
   }
-    function navigateTo(pageKey) {
-    const navBtn = document.querySelector(`#mainNav [data-page="${pageKey}"]`);
+      function navigateTo(target) {
+    let navBtn = null;
+    if (target === "history") {
+      navBtn = document.getElementById("paymentHistoryNavigation");
+    } else if (target === "entry") {
+      navBtn = document.getElementById("paymentEntryNavigation");
+    } else {
+      navBtn = document.querySelector(`#mainNav [data-page="${target}"]`);
+    }
+
     if (navBtn) {
       navBtn.click();
       return;
@@ -199,11 +207,9 @@
     }
   }
 
-    function getCurrentRole() {
-    const bodyText = (document.body.innerText || "").toLowerCase();
-    if (/petugas|kasir/.test((document.querySelector(".sidebar-bottom, .topbar")?.textContent || "").toLowerCase())) {
-      return "petugas";
-    }
+  function getCurrentRole() {
+    const info = (document.querySelector(".sidebar-bottom, .topbar")?.textContent || "").toLowerCase();
+    if (/petugas|kasir/.test(info)) return "petugas";
     return "admin_or_pimpinan";
   }
 
@@ -213,12 +219,12 @@
 
     // Akses Petugas / Kasir
     if (role === "petugas") {
-      if (/transaksi hari ini/.test(label)) return "transactions";
-      return "transactions";
+      if (/transaksi hari ini/.test(label)) return "history";
+      return "entry";
     }
 
     // Akses Admin & Pimpinan / Pengawas
-    if (/pembayaran santri|transaksi/.test(label)) return "transactions";
+    if (/pembayaran santri/.test(label)) return "history";
     if (/pemasukan|pengeluaran|saldo/.test(label)) return "finance";
     if (/santri/.test(label)) return "students";
     if (/tagihan|tunggakan|jatuh tempo/.test(label)) return "bills";
