@@ -510,9 +510,14 @@ stat("Tagihan mendatang", money(remainingUpcomingBills),
     }
   }
 
-  db.auth.onAuthStateChange(() => {
+  db.auth.onAuthStateChange((event) => {
+    // Dashboard hanya perlu memuat ulang konteks saat login
+    // atau identitas pengguna benar-benar berubah.
+    if (!["SIGNED_IN", "USER_UPDATED"].includes(event)) return;
+
     Promise.resolve().then(async () => {
       ctx = null;
+
       try {
         ctx = await getContext();
         ensureDashboard();
