@@ -89,35 +89,160 @@ body {
   border-radius: 12px !important;
 }
 
-/* Kartu 5-7: tetap putih, teks gelap jelas, senada dengan kartu 1-4 */
+/* Semua 7 Kartu Statistik: gradasi warna modern & seragam */
+.dsh-stats {
+  display: grid !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+.dsh-stats .dsh-stat,
+.dsh-stats .stat-card {
+  grid-column: span 3;
+  border: 0 !important;
+  border-radius: 18px !important;
+  color: #ffffff !important;
+  box-shadow: 0 14px 28px rgba(30, 27, 75, 0.14);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+/* Desktop: baris 1 = 4 kartu (span 3), baris 2 = 3 kartu (span 4) */
 .dsh-stats .dsh-stat:nth-child(n+5),
 .dsh-stats .stat-card:nth-child(n+5) {
-  background: #ffffff !important;
-  border: 1px solid rgba(79, 70, 229, 0.14) !important;
-  color: #1e293b !important;
+  grid-column: span 4 !important;
+  width: auto !important;
+  justify-self: stretch !important;
 }
-.dsh-stats .dsh-stat:nth-child(n+5) .stat-label,
-.dsh-stats .dsh-stat:nth-child(n+5) .muted {
-  color: #64748b !important;
+
+.dsh-stats .dsh-stat:nth-child(1),
+.dsh-stats .stat-card:nth-child(1) {
+  background: linear-gradient(135deg, #10b981, #059669) !important;
 }
-.dsh-stats .dsh-stat:nth-child(n+5) .stat-value {
-  color: #1e1b4b !important;
+.dsh-stats .dsh-stat:nth-child(2),
+.dsh-stats .stat-card:nth-child(2) {
+  background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
 }
-.dsh-stats .dsh-stat:nth-child(n+5) .stat-foot {
-  color: #475569 !important;
+.dsh-stats .dsh-stat:nth-child(3),
+.dsh-stats .stat-card:nth-child(3) {
+  background: linear-gradient(135deg, #7c3aed, #5b21b6) !important;
 }
-.dsh-stats .dsh-stat:nth-child(n+5) .stat-icon {
-  background: #eef2ff !important;
-  color: #4f46e5 !important;
+.dsh-stats .dsh-stat:nth-child(4),
+.dsh-stats .stat-card:nth-child(4) {
+  background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
+}
+.dsh-stats .dsh-stat:nth-child(5),
+.dsh-stats .stat-card:nth-child(5) {
+  background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
+}
+.dsh-stats .dsh-stat:nth-child(6),
+.dsh-stats .stat-card:nth-child(6) {
+  background: linear-gradient(135deg, #ec4899, #be185d) !important;
+}
+.dsh-stats .dsh-stat:nth-child(7),
+.dsh-stats .stat-card:nth-child(7) {
+  background: linear-gradient(135deg, #14b8a6, #0f766e) !important;
+}
+
+.dsh-stats .dsh-stat .stat-label,
+.dsh-stats .dsh-stat .stat-value,
+.dsh-stats .dsh-stat .stat-foot,
+.dsh-stats .dsh-stat .muted {
+  color: rgba(255, 255, 255, 0.96) !important;
+}
+.dsh-stats .dsh-stat .stat-icon {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
   border-radius: 12px !important;
 }
 
-/* Kartu nomor 7 paling bawah berada di tengah */
-.dsh-stats .dsh-stat:nth-child(7),
-.dsh-stats .stat-card:nth-child(7) {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: min(100%, calc(50% - 8px));
+/* Panel Grafik Harian Responsif */
+.sps-chart-panel {
+  margin-top: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(38, 27, 92, 0.09);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 12px 30px rgba(30, 27, 75, 0.06);
+}
+.sps-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.sps-chart-head h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #1e1b4b;
+}
+.sps-chart-head small {
+  color: #64748b;
+  font-size: 12.5px;
+}
+.sps-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+}
+.sps-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sps-chart-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+.sps-chart-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.sps-chart-canvas {
+  display: block;
+  width: 100%;
+  min-width: 520px;
+  height: 240px;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .dsh-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .dsh-stats .dsh-stat,
+  .dsh-stats .stat-card,
+  .dsh-stats .dsh-stat:nth-child(n+5),
+  .dsh-stats .stat-card:nth-child(n+5) {
+    grid-column: span 1 !important;
+  }
+  .dsh-stats .dsh-stat:nth-child(7),
+  .dsh-stats .stat-card:nth-child(7) {
+    grid-column: 1 / -1 !important;
+    justify-self: center !important;
+    width: min(100%, calc(50% - 8px)) !important;
+  }
+}
+
+/* HP */
+@media (max-width: 640px) {
+  .dsh-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .dsh-stats .dsh-stat:nth-child(7),
+  .dsh-stats .stat-card:nth-child(7) {
+    width: 100% !important;
+  }
+  .dsh-stats .dsh-stat .stat-value {
+    font-size: 16px !important;
+  }
 }
 
 /* Tombol modern seragam */
