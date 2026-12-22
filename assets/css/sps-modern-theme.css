@@ -317,3 +317,55 @@ textarea:focus,
     min-height: 42px;
   }
 }
+/* Animasi Hover Scale & Elevate pada baris tabel Aktivitas Terbaru */
+.panel table tbody tr {
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  position: relative;
+}
+.panel table tbody tr:hover {
+  transform: scale(1.012) translateY(-1px);
+  background-color: #f5f3ff !important;
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.12);
+  z-index: 2;
+}
+.panel table tbody tr:active {
+  transform: scale(0.998);
+}
+
+/* Kartu Dashboard terasa bisa diklik */
+.dsh-stats .dsh-stat,
+.dsh-stats .stat-card {
+  cursor: pointer;
+}
+.dsh-stats .dsh-stat:active,
+.dsh-stats .stat-card:active {
+  transform: scale(0.985);
+}
+
+/* Detail baris pada modal modern */
+.sps-detail-list {
+  text-align: left;
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 20px;
+}
+.sps-detail-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 13.5px;
+}
+.sps-detail-item span {
+  color: #64748b;
+  font-weight: 500;
+}
+.sps-detail-item b {
+  color: #1e1b4b;
+  text-align: right;
+  word-break: break-word;
+}
