@@ -188,7 +188,95 @@
     }
     requestAnimationFrame(step);
   }
+    function navigateTo(pageKey) {
+    const navBtn = document.querySelector(`#mainNav [data-page="${pageKey}"]`);
+    if (navBtn) {
+      navBtn.click();
+      return;
+    }
+    if (window.SPSUI?.info) {
+      window.SPSUI.info("Menu ini tidak tersedia untuk hak akses Anda.");
+    }
+  }
 
+  function guessPageFromCard(card) {
+    const label = (card.querySelector(".stat-label")?.textContent || "").toLowerCase();
+    if (/santri/.test(label)) return "students";
+    if (/tagihan|tunggakan|jatuh tempo/.test(label)) return "bills";
+    if (/pembayaran santri|transaksi/.test(label)) return "transactions";
+    if (/pemasukan|pengeluaran|saldo/.test(label)) return "finance";
+    if (/keringanan/.test(label)) return "concessions";
+    if (/laporan/.test(label)) return "reports";
+    return "reports";
+  }
+
+  function bindCardClicks() {
+    document.querySelectorAll(".dsh-stats .dsh-stat, .dsh-stats .stat-card").forEach((card) => {
+      if (card.dataset.spsClickBound === "1") return;
+      card.dataset.spsClickBound = "1";
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+
+      const go = () => navigateTo(guessPageFromCard(card));
+      card.addEventListener("click", go);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          go();
+        }
+      });
+    });
+  }
+
+  function showRowDetail(tr) {
+    const tds = tr.querySelectorAll("td");
+    if (tds.length < 5) return;
+    const fields = [
+      ["Tanggal / Kode", tds[0].innerText.trim().replace(/\n+/g, " · ")],
+      ["Keterangan", tds[1].innerText.trim().replace(/\n+/g, " · ")],
+      ["Jenis", tds[2].innerText.trim()],
+      ["Petugas", tds[3].innerText.trim()],
+      ["Nominal", tds[4].innerText.trim()],
+    ];
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "sps-modal-backdrop";
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) backdrop.remove();
+    });
+
+    const listHtml = fields
+      .map(
+        ([k, v]) =>
+          `<div class="sps-detail-item"><span>${k}</span><b>${v || "—"}</b></div>`
+      )
+      .join("");
+
+    const modal = document.createElement("div");
+    modal.className = "sps-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.innerHTML = `
+      <div class="sps-modal-icon info">i</div>
+      <h3 class="sps-modal-title">Detail Aktivitas</h3>
+      <div class="sps-detail-list">${listHtml}</div>
+      <div class="sps-modal-actions">
+        <button type="button" class="sps-modal-btn ok" data-sps-close>Tutup</button>
+      </div>
+    `;
+    modal.querySelector("[data-sps-close]").onclick = () => backdrop.remove();
+    backdrop.appendChild(modal);
+    document.body.appendChild(backdrop);
+  }
+
+  function bindActivityRows() {
+    document.querySelectorAll(".panel table tbody tr").forEach((tr) => {
+      if (tr.dataset.spsRowBound === "1") return;
+      if (tr.querySelectorAll("td").length < 5) return;
+      tr.dataset.spsRowBound = "1";
+      tr.addEventListener("click", () => showRowDetail(tr));
+    });
+  }
   function enhance() {
     animateCounters();
     renderDailyChart();
