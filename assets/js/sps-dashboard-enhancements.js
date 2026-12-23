@@ -404,32 +404,40 @@
 
     if (!fields.length) return;
 
+    const titleText = fields[0]?.[1] || "Detail Data";
     const backdrop = document.createElement("div");
     backdrop.className = "sps-modal-backdrop";
     backdrop.addEventListener("click", (e) => {
       if (e.target === backdrop) backdrop.remove();
     });
 
-    const listHtml = fields
+    const gridHtml = fields
       .map(
         ([k, v]) =>
-          `<div class="sps-detail-item"><span>${escapeHtml(k)}</span><b>${escapeHtml(v || "—")}</b></div>`
+          `<div class="sps-detail-cell"><small>${escapeHtml(k)}</small><b>${escapeHtml(v || "—")}</b></div>`
       )
       .join("");
 
     const modal = document.createElement("div");
-    modal.className = "sps-modal";
+    modal.className = "sps-modal sps-row-dialog";
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
     modal.innerHTML = `
-      <div class="sps-modal-icon info">i</div>
-      <h3 class="sps-modal-title">Detail Data</h3>
-      <div class="sps-detail-list">${listHtml}</div>
+      <div class="sps-dialog-head">
+        <div>
+          <span class="sps-dialog-eyebrow">DETAIL DATA</span>
+          <h3 class="sps-modal-title">${escapeHtml(titleText)}</h3>
+        </div>
+        <button type="button" class="sps-dialog-x" data-sps-close aria-label="Tutup">×</button>
+      </div>
+      <div class="sps-detail-grid">${gridHtml}</div>
       <div class="sps-modal-actions">
         <button type="button" class="sps-modal-btn ok" data-sps-close>Tutup</button>
       </div>
     `;
-    modal.querySelector("[data-sps-close]").onclick = () => backdrop.remove();
+    modal.querySelectorAll("[data-sps-close]").forEach((btn) => {
+      btn.onclick = () => backdrop.remove();
+    });
     backdrop.appendChild(modal);
     document.body.appendChild(backdrop);
   }
@@ -459,6 +467,11 @@
           const studentDetailBtn = tr.querySelector("[data-db-detail]");
           if (studentDetailBtn) {
             studentDetailBtn.click();
+            return;
+          }
+          const payDetailBtn = tr.querySelector("[data-pay-detail]");
+          if (payDetailBtn) {
+            payDetailBtn.click();
             return;
           }
           showRowDetail(tr);
