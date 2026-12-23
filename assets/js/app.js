@@ -84,8 +84,8 @@
       </section>`;
   }
 
-  function updateNavigation(page) {
-    document.querySelectorAll("#mainNav [data-page]").forEach(item => {
+    function updateNavigation(page) {
+    document.querySelectorAll("#mainNav .nav-link").forEach(item => {
       item.classList.toggle("active", item.dataset.page === page);
     });
     const breadcrumb = $("#breadcrumbPage");
