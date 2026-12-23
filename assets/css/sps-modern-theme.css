@@ -1,24 +1,27 @@
-/* SPS Modern Theme — selaras docs/dashboard-responsive-reference.jpg */
+/* SPS Modern Theme — Pilihan 3: Premium Elegan (Emerald Gelap & Emas) */
 :root {
-  --sps-indigo-dark: #261b5c;
-  --sps-indigo-mid: #3c2d8f;
-  --sps-primary: #4f46e5;
-  --sps-primary-hover: #4338ca;
-  --sps-bg: #f4f6fc;
-  --sps-border: rgba(38, 27, 92, 0.09);
-  --sps-shadow: 0 12px 30px rgba(30, 27, 75, 0.06);
+  --sps-emerald-dark: #022c22;
+  --sps-emerald-mid: #064e3b;
+  --sps-emerald-light: #065f46;
+  --sps-primary: #059669;
+  --sps-primary-hover: #047857;
+  --sps-gold: #eab308;
+  --sps-gold-soft: #fef3c7;
+  --sps-bg: #f3f6f4;
+  --sps-border: rgba(6, 78, 59, 0.1);
+  --sps-shadow: 0 12px 30px rgba(2, 44, 34, 0.06);
 }
 
 body {
   background: var(--sps-bg);
 }
 
-/* Sidebar indigo-ungu modern */
+/* Sidebar Emerald Gelap + Aksen Emas */
 .sidebar {
-  background: linear-gradient(180deg, var(--sps-indigo-dark) 0%, var(--sps-indigo-mid) 100%) !important;
+  background: linear-gradient(180deg, var(--sps-emerald-dark) 0%, var(--sps-emerald-mid) 100%) !important;
   color: #f8fafc !important;
   border-right: 0 !important;
-  box-shadow: 6px 0 24px rgba(24, 18, 58, 0.14);
+  box-shadow: 6px 0 24px rgba(2, 44, 34, 0.16);
 }
 .sidebar a,
 .sidebar button,
@@ -27,21 +30,73 @@ body {
 }
 .sidebar .active,
 .sidebar [aria-current="page"] {
-  background: linear-gradient(90deg, #4f46e5, #6366f1) !important;
+  background: linear-gradient(90deg, #059669, #10b981) !important;
   color: #ffffff !important;
   border-radius: 12px !important;
-  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.32);
+  border-left: 3px solid var(--sps-gold) !important;
 }
 
-/* Panel modern */
-.panel {
-  background: #ffffff;
-  border: 1px solid var(--sps-border);
+/* Topbar & Header Halaman Seragam di Semua Halaman */
+.topbar {
+  background: linear-gradient(90deg, var(--sps-emerald-dark) 0%, var(--sps-emerald-mid) 100%) !important;
+  color: #f8fafc !important;
+  border-bottom: 1px solid rgba(234, 179, 8, 0.22) !important;
+}
+.topbar .breadcrumb,
+.topbar .breadcrumb b,
+.topbar .top-date,
+.topbar .top-user b,
+.topbar .top-user small {
+  color: #f8fafc !important;
+}
+.topbar .breadcrumb b {
+  color: #fde047 !important;
+}
+.topbar .icon-btn {
+  color: #f8fafc !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.page-heading {
+  background: linear-gradient(135deg, var(--sps-emerald-dark) 0%, var(--sps-emerald-mid) 62%, var(--sps-emerald-light) 100%) !important;
+  color: #ffffff !important;
+  padding: 20px 24px !important;
   border-radius: 18px !important;
-  box-shadow: var(--sps-shadow);
+  margin-bottom: 18px !important;
+  border: 1px solid rgba(234, 179, 8, 0.28) !important;
+  box-shadow: 0 14px 30px rgba(2, 44, 34, 0.14) !important;
+}
+.page-heading .eyebrow {
+  color: #fde047 !important;
+  letter-spacing: 0.08em;
+}
+.page-heading h1 {
+  color: #ffffff !important;
+}
+.page-heading p {
+  color: rgba(236, 253, 245, 0.85) !important;
+}
+.page-heading .btn-outline {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  border-color: rgba(234, 179, 8, 0.45) !important;
+}
+.page-heading .btn-outline:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
 }
 
-/* Kartu Statistik: Clean Modern White Dashboard */
+/* Panel & Kartu Umum di Semua Halaman */
+.panel,
+.dsh-period {
+  background: #ffffff;
+  border: 1px solid var(--sps-border) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--sps-shadow) !important;
+}
+
+/* Kartu Statistik: Pilihan 3 (Premium Elegan — Pastel Lembut + Emerald Gelap & Emas) */
 .dsh-stats {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -49,41 +104,95 @@ body {
 }
 
 .dsh-stats .dsh-stat,
-.dsh-stats .stat-card {
-  grid-column: span 1 !important;
-  background: #ffffff !important;
-  border: 1px solid rgba(38, 27, 92, 0.08) !important;
+.dsh-stats .stat-card,
+.pay-stats article,
+.fin-stats article,
+.rpt-stats article,
+.stats-grid .stat-card {
   border-radius: 18px !important;
-  color: #0f172a !important;
-  box-shadow: 0 10px 26px rgba(30, 27, 75, 0.06) !important;
+  border: 1px solid rgba(6, 78, 59, 0.09) !important;
+  box-shadow: 0 10px 26px rgba(2, 44, 34, 0.06) !important;
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
-.dsh-stats .dsh-stat:hover,
-.dsh-stats .stat-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(79, 70, 229, 0.22) !important;
-  box-shadow: 0 16px 32px rgba(30, 27, 75, 0.1) !important;
+.dsh-stats .dsh-stat,
+.dsh-stats .stat-card {
+  grid-column: span 1 !important;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+  color: #0f172a !important;
 }
 
-/* Kartu ke-7 (Tagihan mendatang) melebar penuh di bawah 6 kartu */
+.dsh-stats .dsh-stat:hover,
+.dsh-stats .stat-card:hover,
+.pay-stats article:hover,
+.fin-stats article:hover,
+.rpt-stats article:hover {
+  transform: translateY(-2px);
+  border-color: rgba(234, 179, 8, 0.42) !important;
+  box-shadow: 0 16px 32px rgba(2, 44, 34, 0.1) !important;
+}
+
+/* Pastel lembut per kartu (1-6) */
+.dsh-stats .dsh-stat:nth-child(1),
+.dsh-stats .stat-card:nth-child(1) {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+}
+.dsh-stats .dsh-stat:nth-child(2),
+.dsh-stats .stat-card:nth-child(2) {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+}
+.dsh-stats .dsh-stat:nth-child(3),
+.dsh-stats .stat-card:nth-child(3) {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+}
+.dsh-stats .dsh-stat:nth-child(4),
+.dsh-stats .stat-card:nth-child(4) {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%) !important;
+}
+.dsh-stats .dsh-stat:nth-child(5),
+.dsh-stats .stat-card:nth-child(5) {
+  background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%) !important;
+}
+.dsh-stats .dsh-stat:nth-child(6),
+.dsh-stats .stat-card:nth-child(6) {
+  background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important;
+}
+
+/* Kartu ke-7 (Tagihan mendatang): Emerald Gelap + Aksen Emas, melebar penuh */
 .dsh-stats .dsh-stat:nth-child(7),
 .dsh-stats .stat-card:nth-child(7) {
   grid-column: 1 / -1 !important;
-  background: linear-gradient(135deg, #ffffff 0%, #f4fbf7 100%) !important;
-  border-color: rgba(16, 185, 129, 0.18) !important;
+  background: linear-gradient(135deg, #022c22 0%, #064e3b 60%, #065f46 100%) !important;
+  border: 1px solid rgba(234, 179, 8, 0.35) !important;
+  color: #ffffff !important;
+}
+.dsh-stats .dsh-stat:nth-child(7) .stat-label,
+.dsh-stats .dsh-stat:nth-child(7) .stat-value,
+.dsh-stats .dsh-stat:nth-child(7) .stat-foot,
+.dsh-stats .stat-card:nth-child(7) .stat-label,
+.dsh-stats .stat-card:nth-child(7) .stat-value,
+.dsh-stats .stat-card:nth-child(7) .stat-foot {
+  color: #ffffff !important;
+}
+.dsh-stats .dsh-stat:nth-child(7) .muted,
+.dsh-stats .stat-card:nth-child(7) .muted {
+  background: rgba(234, 179, 8, 0.2) !important;
+  color: #fde047 !important;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
 }
 
-/* Teks gelap & nominal menonjol */
+/* Teks gelap & nominal menonjol pada kartu 1-6 */
 .dsh-stats .dsh-stat .stat-label,
 .dsh-stats .stat-card .stat-label {
-  color: #475569 !important;
+  color: #334155 !important;
   font-weight: 600;
 }
 
 .dsh-stats .dsh-stat .stat-value,
 .dsh-stats .stat-card .stat-value {
-  color: #10243a !important;
+  color: #064e3b !important;
   font-weight: 800 !important;
   letter-spacing: -0.02em;
 }
@@ -92,59 +201,46 @@ body {
 .dsh-stats .dsh-stat .muted,
 .dsh-stats .stat-card .stat-foot,
 .dsh-stats .stat-card .muted {
-  color: #64748b !important;
+  color: #475569 !important;
 }
 
 /* Ikon berwarna dengan latar pastel */
 .dsh-stats .dsh-stat .stat-icon,
 .dsh-stats .stat-card .stat-icon {
   border-radius: 12px !important;
-  background: #f5f3ff !important;
-  color: #5b21b6 !important;
+  background: #d1fae5 !important;
+  color: #047857 !important;
 }
-
-.dsh-stats .dsh-stat:nth-child(1) .stat-icon,
-.dsh-stats .stat-card:nth-child(1) .stat-icon {
-  background: #ecfdf5 !important;
-  color: #059669 !important;
-}
-
 .dsh-stats .dsh-stat:nth-child(2) .stat-icon,
 .dsh-stats .stat-card:nth-child(2) .stat-icon {
-  background: #eff6ff !important;
-  color: #2563eb !important;
+  background: #bfdbfe !important;
+  color: #1d4ed8 !important;
 }
-
 .dsh-stats .dsh-stat:nth-child(3) .stat-icon,
 .dsh-stats .stat-card:nth-child(3) .stat-icon {
-  background: #f5f3ff !important;
-  color: #6d28d9 !important;
+  background: #fde68a !important;
+  color: #b45309 !important;
 }
-
 .dsh-stats .dsh-stat:nth-child(4) .stat-icon,
 .dsh-stats .stat-card:nth-child(4) .stat-icon {
-  background: #fffbeb !important;
-  color: #d97706 !important;
+  background: #bbf7d0 !important;
+  color: #15803d !important;
 }
-
 .dsh-stats .dsh-stat:nth-child(5) .stat-icon,
 .dsh-stats .stat-card:nth-child(5) .stat-icon {
-  background: #ecfeff !important;
-  color: #0891b2 !important;
+  background: #a5f3fc !important;
+  color: #0e7490 !important;
 }
-
 .dsh-stats .dsh-stat:nth-child(6) .stat-icon,
 .dsh-stats .stat-card:nth-child(6) .stat-icon {
-  background: #fff1f2 !important;
-  color: #e11d48 !important;
+  background: #fecdd3 !important;
+  color: #be123c !important;
 }
-
 .dsh-stats .dsh-stat:nth-child(7) .stat-icon,
 .dsh-stats .stat-card:nth-child(7) .stat-icon {
-  background: #dcfce7 !important;
-  color: #16a34a !important;
+  background: rgba(234, 179, 8, 0.22) !important;
+  color: #fde047 !important;
 }
-
 /* Panel Grafik Harian Responsif */
 .sps-chart-panel {
   margin-top: 18px;
