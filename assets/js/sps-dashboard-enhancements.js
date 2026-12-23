@@ -188,14 +188,22 @@
     }
     requestAnimationFrame(step);
   }
-      function navigateTo(target) {
+        function navigateTo(target) {
+    const navById = {
+      history: "paymentHistoryNavigation",
+      entry: "paymentEntryNavigation",
+      finance: "financeNavigation",
+      bills: "billsNavigation",
+      reports: "reportsNavigation",
+      audit: "auditNavigation",
+    };
+
     let navBtn = null;
-    if (target === "history") {
-      navBtn = document.getElementById("paymentHistoryNavigation");
-    } else if (target === "entry") {
-      navBtn = document.getElementById("paymentEntryNavigation");
-    } else {
-      navBtn = document.querySelector(`#mainNav [data-page="${target}"]`);
+    if (navById[target]) {
+      navBtn = document.getElementById(navById[target]);
+    }
+    if (!navBtn) {
+      navBtn = document.querySelector(`#mainNav [data-page="${target}"]:not([hidden])`);
     }
 
     if (navBtn) {
@@ -208,8 +216,18 @@
   }
 
   function getCurrentRole() {
-    const info = (document.querySelector(".sidebar-bottom, .topbar")?.textContent || "").toLowerCase();
-    if (/petugas|kasir/.test(info)) return "petugas";
+    const roleText = (
+      document.querySelector("#userRole, #topUserRole")?.textContent || ""
+    ).toLowerCase();
+    if (/petugas|kasir/.test(roleText)) return "petugas";
+    if (/admin|pimpinan|pengawas/.test(roleText)) return "admin_or_pimpinan";
+
+    const footText = (
+      document.querySelector(".dsh-foot")?.textContent || ""
+    ).toLowerCase();
+    if (/hak akses:\s*petugas/.test(footText)) return "petugas";
+    if (document.getElementById("paymentEntryNavigation")) return "petugas";
+
     return "admin_or_pimpinan";
   }
 
@@ -219,7 +237,7 @@
 
     // Akses Petugas / Kasir
     if (role === "petugas") {
-      if (/transaksi hari ini/.test(label)) return "history";
+      if (/transaksi\s+(hari|bulan)\s+ini|^transaksi/.test(label)) return "history";
       return "entry";
     }
 
