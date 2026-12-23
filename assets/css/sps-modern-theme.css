@@ -124,6 +124,7 @@ body {
 
 .dsh-stats .dsh-stat:hover,
 .dsh-stats .stat-card:hover,
+.stats-grid .stat-card:hover,
 .pay-stats article:hover,
 .fin-stats article:hover,
 .rpt-stats article:hover {
@@ -400,19 +401,128 @@ textarea:focus,
     min-height: 42px;
   }
 }
-/* Animasi Hover Scale & Elevate pada baris tabel Aktivitas Terbaru */
-.panel table tbody tr {
+/* Kartu Statistik di Semua Halaman: Pastel Lembut + Teks Emerald + Auto Icon */
+.stats-grid .stat-card:nth-child(6n+1),
+.pay-stats article:nth-child(6n+1),
+.fin-stats article:nth-child(6n+1),
+.rpt-stats article:nth-child(6n+1) {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+}
+.stats-grid .stat-card:nth-child(6n+2),
+.pay-stats article:nth-child(6n+2),
+.fin-stats article:nth-child(6n+2),
+.rpt-stats article:nth-child(6n+2) {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+}
+.stats-grid .stat-card:nth-child(6n+3),
+.pay-stats article:nth-child(6n+3),
+.fin-stats article:nth-child(6n+3),
+.rpt-stats article:nth-child(6n+3) {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+}
+.stats-grid .stat-card:nth-child(6n+4),
+.pay-stats article:nth-child(6n+4),
+.fin-stats article:nth-child(6n+4),
+.rpt-stats article:nth-child(6n+4) {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%) !important;
+}
+.stats-grid .stat-card:nth-child(6n+5),
+.pay-stats article:nth-child(6n+5),
+.fin-stats article:nth-child(6n+5),
+.rpt-stats article:nth-child(6n+5) {
+  background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%) !important;
+}
+.stats-grid .stat-card:nth-child(6n+6),
+.pay-stats article:nth-child(6n+6),
+.fin-stats article:nth-child(6n+6),
+.rpt-stats article:nth-child(6n+6) {
+  background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important;
+}
+
+.stats-grid .stat-card .stat-label,
+.pay-stats article span,
+.pay-stats article small,
+.fin-stats article span,
+.fin-stats article small,
+.rpt-stats article span,
+.rpt-stats article small {
+  color: #334155 !important;
+  font-weight: 600;
+}
+
+.stats-grid .stat-card .stat-value,
+.pay-stats article strong,
+.pay-stats article .stat-value,
+.fin-stats article strong,
+.fin-stats article .stat-value,
+.rpt-stats article strong,
+.rpt-stats article .stat-value {
+  color: #064e3b !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+}
+
+.sps-auto-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  background: #d1fae5;
+  color: #047857;
+  flex-shrink: 0;
+}
+.stats-grid .stat-card:nth-child(6n+2) .sps-auto-icon,
+.pay-stats article:nth-child(6n+2) .sps-auto-icon,
+.fin-stats article:nth-child(6n+2) .sps-auto-icon,
+.rpt-stats article:nth-child(6n+2) .sps-auto-icon {
+  background: #bfdbfe;
+  color: #1d4ed8;
+}
+.stats-grid .stat-card:nth-child(6n+3) .sps-auto-icon,
+.pay-stats article:nth-child(6n+3) .sps-auto-icon,
+.fin-stats article:nth-child(6n+3) .sps-auto-icon,
+.rpt-stats article:nth-child(6n+3) .sps-auto-icon {
+  background: #fde68a;
+  color: #b45309;
+}
+.stats-grid .stat-card:nth-child(6n+4) .sps-auto-icon,
+.pay-stats article:nth-child(6n+4) .sps-auto-icon,
+.fin-stats article:nth-child(6n+4) .sps-auto-icon,
+.rpt-stats article:nth-child(6n+4) .sps-auto-icon {
+  background: #bbf7d0;
+  color: #15803d;
+}
+.stats-grid .stat-card:nth-child(6n+5) .sps-auto-icon,
+.pay-stats article:nth-child(6n+5) .sps-auto-icon,
+.fin-stats article:nth-child(6n+5) .sps-auto-icon,
+.rpt-stats article:nth-child(6n+5) .sps-auto-icon {
+  background: #a5f3fc;
+  color: #0e7490;
+}
+.stats-grid .stat-card:nth-child(6n+6) .sps-auto-icon,
+.pay-stats article:nth-child(6n+6) .sps-auto-icon,
+.fin-stats article:nth-child(6n+6) .sps-auto-icon,
+.rpt-stats article:nth-child(6n+6) .sps-auto-icon {
+  background: #fecdd3;
+  color: #be123c;
+}
+
+/* Animasi Hover Scale & Elevate pada baris tabel di #pageContent (kecuali Catat Pembayaran) */
+#pageContent table:not(.sps-no-row-enhance) tbody tr {
   cursor: pointer;
   transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
   position: relative;
 }
-.panel table tbody tr:hover {
+#pageContent table:not(.sps-no-row-enhance) tbody tr:hover {
   transform: scale(1.012) translateY(-1px);
-  background-color: #f5f3ff !important;
-  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.12);
+  background-color: #ecfdf5 !important;
+  box-shadow: 0 8px 20px rgba(6, 78, 59, 0.1);
   z-index: 2;
 }
-.panel table tbody tr:active {
+#pageContent table:not(.sps-no-row-enhance) tbody tr:active {
   transform: scale(0.998);
 }
 
@@ -424,6 +534,28 @@ textarea:focus,
 .dsh-stats .dsh-stat:active,
 .dsh-stats .stat-card:active {
   transform: scale(0.985);
+}
+
+/* Modal Detail Baris Tabel — Tema Pilihan 3 (Emerald Gelap & Emas) */
+.sps-modal {
+  border: 1px solid rgba(234, 179, 8, 0.32) !important;
+  box-shadow: 0 24px 48px rgba(2, 44, 34, 0.22) !important;
+}
+.sps-modal-title {
+  color: #022c22 !important;
+}
+.sps-modal-icon.info {
+  background: linear-gradient(135deg, #022c22 0%, #064e3b 100%) !important;
+  color: #fde047 !important;
+  border: 1px solid rgba(234, 179, 8, 0.45) !important;
+}
+.sps-modal-btn.ok {
+  background: linear-gradient(135deg, #022c22 0%, #064e3b 100%) !important;
+  color: #fde047 !important;
+  border: 1px solid rgba(234, 179, 8, 0.45) !important;
+}
+.sps-modal-btn.ok:hover {
+  background: linear-gradient(135deg, #064e3b 0%, #065f46 100%) !important;
 }
 
 /* Detail baris pada modal modern */
@@ -439,16 +571,55 @@ textarea:focus,
   gap: 12px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: #f0fdf4 !important;
+  border: 1px solid #bbf7d0 !important;
   font-size: 13.5px;
 }
 .sps-detail-item span {
-  color: #64748b;
+  color: #475569;
   font-weight: 500;
 }
 .sps-detail-item b {
-  color: #1e1b4b;
+  color: #064e3b !important;
   text-align: right;
   word-break: break-word;
+}
+
+/* Detail Data Santri (#dbsSheet) — Penyesuaian Warna Saja (Tema Pilihan 3) */
+#dbsSheet header,
+#dbsSheet .dbs-head,
+#dbsSheet .sheet-head {
+  background: linear-gradient(135deg, #022c22 0%, #064e3b 100%) !important;
+  color: #ffffff !important;
+  border-bottom: 1px solid rgba(234, 179, 8, 0.35) !important;
+}
+#dbsSheet header h2,
+#dbsSheet header h3,
+#dbsSheet .dbs-head h2,
+#dbsSheet .dbs-head h3,
+#dbsSheet .sheet-head h2,
+#dbsSheet .sheet-head h3 {
+  color: #ffffff !important;
+}
+#dbsSheet header small,
+#dbsSheet header p,
+#dbsSheet .dbs-head small,
+#dbsSheet .dbs-head p,
+#dbsSheet .sheet-head small,
+#dbsSheet .sheet-head p {
+  color: #fde047 !important;
+}
+#dbsSheet .tab.active,
+#dbsSheet .dbs-tab.active,
+#dbsSheet [role="tab"][aria-selected="true"] {
+  background: linear-gradient(135deg, #059669 0%, #064e3b 100%) !important;
+  color: #ffffff !important;
+  border-color: #eab308 !important;
+}
+#dbsSheet .dbs-card,
+#dbsSheet .detail-card,
+#dbsSheet .info-card,
+#dbsSheet .dbs-item {
+  background: #f0fdf4 !important;
+  border-color: #bbf7d0 !important;
 }
