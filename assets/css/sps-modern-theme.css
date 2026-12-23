@@ -207,16 +207,13 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   .dsh-stats .dsh-stat,
-  .dsh-stats .stat-card,
-  .dsh-stats .dsh-stat:nth-child(n+5),
-  .dsh-stats .stat-card:nth-child(n+5) {
+  .dsh-stats .stat-card {
     grid-column: span 1 !important;
   }
   .dsh-stats .dsh-stat:nth-child(7),
   .dsh-stats .stat-card:nth-child(7) {
     grid-column: 1 / -1 !important;
-    justify-self: center !important;
-    width: min(100%, calc(50% - 8px)) !important;
+    width: 100% !important;
   }
 }
 
