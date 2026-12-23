@@ -108,6 +108,9 @@ body {
 .pay-stats article,
 .fin-stats article,
 .rpt-stats article,
+.sc-summary article,
+.mb-summary article,
+.pt-summary article,
 .stats-grid .stat-card {
   border-radius: 18px !important;
   border: 1px solid rgba(6, 78, 59, 0.09) !important;
@@ -115,19 +118,15 @@ body {
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
-.dsh-stats .dsh-stat,
-.dsh-stats .stat-card {
-  grid-column: span 1 !important;
-  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
-  color: #0f172a !important;
-}
-
 .dsh-stats .dsh-stat:hover,
 .dsh-stats .stat-card:hover,
 .stats-grid .stat-card:hover,
 .pay-stats article:hover,
 .fin-stats article:hover,
-.rpt-stats article:hover {
+.rpt-stats article:hover,
+.sc-summary article:hover,
+.mb-summary article:hover,
+.pt-summary article:hover {
   transform: translateY(-2px);
   border-color: rgba(234, 179, 8, 0.42) !important;
   box-shadow: 0 16px 32px rgba(2, 44, 34, 0.1) !important;
@@ -402,61 +401,87 @@ textarea:focus,
   }
 }
 /* Kartu Statistik di Semua Halaman: Pastel Lembut + Teks Emerald + Auto Icon */
-.stats-grid .stat-card:nth-child(6n+1),
+.stats-grid:not(.dsh-stats) .stat-card:nth-child(6n+1),
 .pay-stats article:nth-child(6n+1),
 .fin-stats article:nth-child(6n+1),
-.rpt-stats article:nth-child(6n+1) {
+.rpt-stats article:nth-child(6n+1),
+.sc-summary article:nth-child(6n+1),
+.mb-summary article:nth-child(6n+1),
+.pt-summary article:nth-child(6n+1) {
   background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
 }
-.stats-grid .stat-card:nth-child(6n+2),
+.stats-grid:not(.dsh-stats) .stat-card:nth-child(6n+2),
 .pay-stats article:nth-child(6n+2),
 .fin-stats article:nth-child(6n+2),
-.rpt-stats article:nth-child(6n+2) {
+.rpt-stats article:nth-child(6n+2),
+.sc-summary article:nth-child(6n+2),
+.mb-summary article:nth-child(6n+2),
+.pt-summary article:nth-child(6n+2) {
   background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
 }
-.stats-grid .stat-card:nth-child(6n+3),
+.stats-grid:not(.dsh-stats) .stat-card:nth-child(6n+3),
 .pay-stats article:nth-child(6n+3),
 .fin-stats article:nth-child(6n+3),
-.rpt-stats article:nth-child(6n+3) {
+.rpt-stats article:nth-child(6n+3),
+.sc-summary article:nth-child(6n+3),
+.mb-summary article:nth-child(6n+3),
+.pt-summary article:nth-child(6n+3) {
   background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
 }
-.stats-grid .stat-card:nth-child(6n+4),
+.stats-grid:not(.dsh-stats) .stat-card:nth-child(6n+4),
 .pay-stats article:nth-child(6n+4),
 .fin-stats article:nth-child(6n+4),
-.rpt-stats article:nth-child(6n+4) {
+.rpt-stats article:nth-child(6n+4),
+.sc-summary article:nth-child(6n+4),
+.mb-summary article:nth-child(6n+4),
+.pt-summary article:nth-child(6n+4) {
   background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%) !important;
 }
-.stats-grid .stat-card:nth-child(6n+5),
+.stats-grid:not(.dsh-stats) .stat-card:nth-child(6n+5),
 .pay-stats article:nth-child(6n+5),
 .fin-stats article:nth-child(6n+5),
-.rpt-stats article:nth-child(6n+5) {
+.rpt-stats article:nth-child(6n+5),
+.sc-summary article:nth-child(6n+5),
+.mb-summary article:nth-child(6n+5),
+.pt-summary article:nth-child(6n+5) {
   background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%) !important;
 }
-.stats-grid .stat-card:nth-child(6n+6),
+.stats-grid:not(.dsh-stats) .stat-card:nth-child(6n+6),
 .pay-stats article:nth-child(6n+6),
 .fin-stats article:nth-child(6n+6),
-.rpt-stats article:nth-child(6n+6) {
+.rpt-stats article:nth-child(6n+6),
+.sc-summary article:nth-child(6n+6),
+.mb-summary article:nth-child(6n+6),
+.pt-summary article:nth-child(6n+6) {
   background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important;
 }
 
-.stats-grid .stat-card .stat-label,
+.stats-grid:not(.dsh-stats) .stat-card .stat-label,
 .pay-stats article span,
 .pay-stats article small,
 .fin-stats article span,
 .fin-stats article small,
 .rpt-stats article span,
-.rpt-stats article small {
+.rpt-stats article small,
+.sc-summary article small,
+.mb-summary article small,
+.mb-summary article span,
+.pt-summary article small,
+.pt-summary article span {
   color: #334155 !important;
   font-weight: 600;
 }
 
-.stats-grid .stat-card .stat-value,
+.stats-grid:not(.dsh-stats) .stat-card .stat-value,
 .pay-stats article strong,
 .pay-stats article .stat-value,
 .fin-stats article strong,
 .fin-stats article .stat-value,
 .rpt-stats article strong,
-.rpt-stats article .stat-value {
+.rpt-stats article .stat-value,
+.sc-summary article b,
+.mb-summary article b,
+.pt-summary article b {
   color: #064e3b !important;
   font-weight: 800 !important;
   letter-spacing: -0.02em;
@@ -474,152 +499,98 @@ textarea:focus,
   color: #047857;
   flex-shrink: 0;
 }
-.stats-grid .stat-card:nth-child(6n+2) .sps-auto-icon,
+.stats-grid:not(.dsh-stats) .stat-card:nth-child(6n+2) .sps-auto-icon,
 .pay-stats article:nth-child(6n+2) .sps-auto-icon,
 .fin-stats article:nth-child(6n+2) .sps-auto-icon,
-.rpt-stats article:nth-child(6n+2) .sps-auto-icon {
+.rpt-stats article:nth-child(6n+2) .sps-auto-icon,
+.sc-summary article:nth-child(6n+2) .sps-auto-icon,
+.mb-summary article:nth-child(6n+2) .sps-auto-icon,
+.pt-summary article:nth-child(6n+2) .sps-auto-icon {
   background: #bfdbfe;
   color: #1d4ed8;
 }
-.stats-grid .stat-card:nth-child(6n+3) .sps-auto-icon,
+.stats-grid:not(.dsh-stats) .stat-card:nth-child(6n+3) .sps-auto-icon,
 .pay-stats article:nth-child(6n+3) .sps-auto-icon,
 .fin-stats article:nth-child(6n+3) .sps-auto-icon,
-.rpt-stats article:nth-child(6n+3) .sps-auto-icon {
+.rpt-stats article:nth-child(6n+3) .sps-auto-icon,
+.sc-summary article:nth-child(6n+3) .sps-auto-icon,
+.mb-summary article:nth-child(6n+3) .sps-auto-icon,
+.pt-summary article:nth-child(6n+3) .sps-auto-icon {
   background: #fde68a;
   color: #b45309;
 }
-.stats-grid .stat-card:nth-child(6n+4) .sps-auto-icon,
+.stats-grid:not(.dsh-stats) .stat-card:nth-child(6n+4) .sps-auto-icon,
 .pay-stats article:nth-child(6n+4) .sps-auto-icon,
 .fin-stats article:nth-child(6n+4) .sps-auto-icon,
-.rpt-stats article:nth-child(6n+4) .sps-auto-icon {
+.rpt-stats article:nth-child(6n+4) .sps-auto-icon,
+.sc-summary article:nth-child(6n+4) .sps-auto-icon,
+.mb-summary article:nth-child(6n+4) .sps-auto-icon,
+.pt-summary article:nth-child(6n+4) .sps-auto-icon {
   background: #bbf7d0;
   color: #15803d;
 }
-.stats-grid .stat-card:nth-child(6n+5) .sps-auto-icon,
+.stats-grid:not(.dsh-stats) .stat-card:nth-child(6n+5) .sps-auto-icon,
 .pay-stats article:nth-child(6n+5) .sps-auto-icon,
 .fin-stats article:nth-child(6n+5) .sps-auto-icon,
-.rpt-stats article:nth-child(6n+5) .sps-auto-icon {
+.rpt-stats article:nth-child(6n+5) .sps-auto-icon,
+.sc-summary article:nth-child(6n+5) .sps-auto-icon,
+.mb-summary article:nth-child(6n+5) .sps-auto-icon,
+.pt-summary article:nth-child(6n+5) .sps-auto-icon {
   background: #a5f3fc;
   color: #0e7490;
 }
-.stats-grid .stat-card:nth-child(6n+6) .sps-auto-icon,
+.stats-grid:not(.dsh-stats) .stat-card:nth-child(6n+6) .sps-auto-icon,
 .pay-stats article:nth-child(6n+6) .sps-auto-icon,
 .fin-stats article:nth-child(6n+6) .sps-auto-icon,
-.rpt-stats article:nth-child(6n+6) .sps-auto-icon {
+.rpt-stats article:nth-child(6n+6) .sps-auto-icon,
+.sc-summary article:nth-child(6n+6) .sps-auto-icon,
+.mb-summary article:nth-child(6n+6) .sps-auto-icon,
+.pt-summary article:nth-child(6n+6) .sps-auto-icon {
   background: #fecdd3;
   color: #be123c;
 }
 
-/* Animasi Hover Scale & Elevate pada baris tabel di #pageContent (kecuali Catat Pembayaran) */
-#pageContent table:not(.sps-no-row-enhance) tbody tr {
-  cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
-  position: relative;
+/* Halaman Login — Tema Pilihan 3 (Emerald Gelap & Emas) */
+.login-page,
+.auth-page,
+body.login-view {
+  background: linear-gradient(135deg, #022c22 0%, #064e3b 55%, #065f46 100%) !important;
 }
-#pageContent table:not(.sps-no-row-enhance) tbody tr:hover {
-  transform: scale(1.012) translateY(-1px);
-  background-color: #ecfdf5 !important;
-  box-shadow: 0 8px 20px rgba(6, 78, 59, 0.1);
-  z-index: 2;
+.login-card,
+.auth-card,
+.login-box {
+  border-radius: 20px !important;
+  border: 1px solid rgba(234, 179, 8, 0.35) !important;
+  box-shadow: 0 24px 54px rgba(2, 44, 34, 0.38) !important;
 }
-#pageContent table:not(.sps-no-row-enhance) tbody tr:active {
-  transform: scale(0.998);
-}
-
-/* Kartu Dashboard terasa bisa diklik */
-.dsh-stats .dsh-stat,
-.dsh-stats .stat-card {
-  cursor: pointer;
-}
-.dsh-stats .dsh-stat:active,
-.dsh-stats .stat-card:active {
-  transform: scale(0.985);
-}
-
-/* Modal Detail Baris Tabel — Tema Pilihan 3 (Emerald Gelap & Emas) */
-.sps-modal {
-  border: 1px solid rgba(234, 179, 8, 0.32) !important;
-  box-shadow: 0 24px 48px rgba(2, 44, 34, 0.22) !important;
-}
-.sps-modal-title {
+.login-card h1,
+.login-card h2,
+.auth-card h1,
+.auth-card h2,
+.login-box h1,
+.login-box h2 {
   color: #022c22 !important;
 }
-.sps-modal-icon.info {
+.login-card .eyebrow,
+.auth-card .eyebrow,
+.login-brand small {
+  color: #047857 !important;
+  font-weight: 700;
+}
+#loginBtn,
+.login-card button[type="submit"],
+.auth-card button[type="submit"],
+.login-box button[type="submit"] {
   background: linear-gradient(135deg, #022c22 0%, #064e3b 100%) !important;
   color: #fde047 !important;
   border: 1px solid rgba(234, 179, 8, 0.45) !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 10px 22px rgba(2, 44, 34, 0.24) !important;
 }
-.sps-modal-btn.ok {
-  background: linear-gradient(135deg, #022c22 0%, #064e3b 100%) !important;
-  color: #fde047 !important;
-  border: 1px solid rgba(234, 179, 8, 0.45) !important;
-}
-.sps-modal-btn.ok:hover {
+#loginBtn:hover,
+.login-card button[type="submit"]:hover,
+.auth-card button[type="submit"]:hover,
+.login-box button[type="submit"]:hover {
   background: linear-gradient(135deg, #064e3b 0%, #065f46 100%) !important;
-}
-
-/* Detail baris pada modal modern */
-.sps-detail-list {
-  text-align: left;
-  display: grid;
-  gap: 10px;
-  margin: 14px 0 20px;
-}
-.sps-detail-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #f0fdf4 !important;
-  border: 1px solid #bbf7d0 !important;
-  font-size: 13.5px;
-}
-.sps-detail-item span {
-  color: #475569;
-  font-weight: 500;
-}
-.sps-detail-item b {
-  color: #064e3b !important;
-  text-align: right;
-  word-break: break-word;
-}
-
-/* Detail Data Santri (#dbsSheet) — Penyesuaian Warna Saja (Tema Pilihan 3) */
-#dbsSheet header,
-#dbsSheet .dbs-head,
-#dbsSheet .sheet-head {
-  background: linear-gradient(135deg, #022c22 0%, #064e3b 100%) !important;
-  color: #ffffff !important;
-  border-bottom: 1px solid rgba(234, 179, 8, 0.35) !important;
-}
-#dbsSheet header h2,
-#dbsSheet header h3,
-#dbsSheet .dbs-head h2,
-#dbsSheet .dbs-head h3,
-#dbsSheet .sheet-head h2,
-#dbsSheet .sheet-head h3 {
-  color: #ffffff !important;
-}
-#dbsSheet header small,
-#dbsSheet header p,
-#dbsSheet .dbs-head small,
-#dbsSheet .dbs-head p,
-#dbsSheet .sheet-head small,
-#dbsSheet .sheet-head p {
-  color: #fde047 !important;
-}
-#dbsSheet .tab.active,
-#dbsSheet .dbs-tab.active,
-#dbsSheet [role="tab"][aria-selected="true"] {
-  background: linear-gradient(135deg, #059669 0%, #064e3b 100%) !important;
-  color: #ffffff !important;
-  border-color: #eab308 !important;
-}
-#dbsSheet .dbs-card,
-#dbsSheet .detail-card,
-#dbsSheet .info-card,
-#dbsSheet .dbs-item {
-  background: #f0fdf4 !important;
-  border-color: #bbf7d0 !important;
 }
