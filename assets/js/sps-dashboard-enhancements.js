@@ -15,7 +15,7 @@
     return Number.isFinite(val) ? val : null;
   }
 
-    function runCounterAnimation(el, raw, target, isCurrency) {
+  function runCounterAnimation(el, raw, target, isCurrency) {
     if (el.dataset.spsCounted === "1") return;
     el.dataset.spsCounted = "1";
     const duration = 900;
@@ -36,12 +36,22 @@
     requestAnimationFrame(tick);
   }
 
-    function animateCounters() {
-    const els = Array.from(
-      document.querySelectorAll(
-        ".dsh-stats .stat-value, .stats-grid .stat-card .stat-value, .pay-stats article strong, .pay-stats article .stat-value, .fin-stats article strong, .fin-stats article .stat-value, .rpt-stats article strong, .rpt-stats article .stat-value"
-      )
-    );
+  const STAT_VALUE_SELECTOR = [
+    ".dsh-stats .stat-value",
+    ".stats-grid .stat-card .stat-value",
+    ".pay-stats article strong",
+    ".pay-stats article .stat-value",
+    ".fin-stats article strong",
+    ".fin-stats article .stat-value",
+    ".rpt-stats article strong",
+    ".rpt-stats article .stat-value",
+    ".sc-summary article b",
+    ".mb-summary article b",
+    ".pt-summary article b",
+  ].join(", ");
+
+  function animateCounters() {
+    const els = Array.from(document.querySelectorAll(STAT_VALUE_SELECTOR));
     if (!els.length) return;
 
     if (typeof IntersectionObserver === "undefined") {
@@ -84,7 +94,7 @@
 
   function pickAutoIcon(label) {
     const t = String(label || "").toLowerCase();
-    if (/santri|siswa|murid|aktif/.test(t)) {
+    if (/santri|anggota|siswa|murid|aktif/.test(t)) {
       return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
     }
     if (/pengeluaran|keluar|beban|biaya/.test(t)) {
@@ -99,7 +109,7 @@
     if (/keringanan|diskon|potongan|beasiswa/.test(t)) {
       return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>';
     }
-    if (/pembayaran|bayar|transaksi|nominal|total/.test(t)) {
+    if (/pembayaran|bayar|transaksi|nominal|total|jenis/.test(t)) {
       return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>';
     }
     return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>';
@@ -107,7 +117,9 @@
 
   function ensureStatIcons() {
     document
-      .querySelectorAll(".stats-grid .stat-card, .pay-stats article, .fin-stats article, .rpt-stats article")
+      .querySelectorAll(
+        ".stats-grid .stat-card, .pay-stats article, .fin-stats article, .rpt-stats article, .sc-summary article, .mb-summary article, .pt-summary article"
+      )
       .forEach((card) => {
         if (card.querySelector(".stat-icon, .sps-auto-icon")) return;
         const labelEl = card.querySelector(".stat-label, small, span, h4, p");
@@ -164,10 +176,10 @@
       <div class="sps-chart-head">
         <div>
           <h3>Grafik Aktivitas Harian</h3>
-          <small>Pembayaran santri (bulanan & lainnya), pemasukan kas, dan pengeluaran.</small>
+          <small>Pembayaran anggota (bulanan & lainnya), pemasukan kas, dan pengeluaran.</small>
         </div>
         <div class="sps-chart-legend">
-          <span><i style="background:#10b981"></i>Pembayaran Santri</span>
+          <span><i style="background:#10b981"></i>Pembayaran Anggota</span>
           <span><i style="background:#3b82f6"></i>Pemasukan Lainnya</span>
           <span><i style="background:#ef4444"></i>Pengeluaran</span>
         </div>
@@ -208,7 +220,6 @@
         ...data.flatMap((d) => [d.payment, d.income, d.expense])
       );
 
-      // Grid horizontal
       ctx.strokeStyle = "rgba(100,116,139,0.16)";
       ctx.lineWidth = 1;
       ctx.fillStyle = "#64748b";
@@ -255,7 +266,7 @@
       });
     };
 
-       const animDuration = 1100;
+    const animDuration = 1100;
     const startChartAnimation = () => {
       if (panel.dataset.spsChartAnimated === "1") return;
       panel.dataset.spsChartAnimated = "1";
@@ -288,7 +299,8 @@
     );
     chartObserver.observe(panel);
   }
-        function navigateTo(target) {
+
+  function navigateTo(target) {
     const navById = {
       history: "paymentHistoryNavigation",
       entry: "paymentEntryNavigation",
@@ -335,16 +347,14 @@
     const label = (card.querySelector(".stat-label")?.textContent || "").toLowerCase();
     const role = getCurrentRole();
 
-    // Akses Petugas / Kasir
     if (role === "petugas") {
       if (/transaksi\s+(hari|bulan)\s+ini|^transaksi/.test(label)) return "history";
       return "entry";
     }
 
-    // Akses Admin & Pimpinan / Pengawas
-    if (/pembayaran santri/.test(label)) return "history";
+    if (/pembayaran (santri|anggota)/.test(label)) return "history";
     if (/pemasukan|pengeluaran|saldo/.test(label)) return "finance";
-    if (/santri/.test(label)) return "students";
+    if (/santri|anggota/.test(label)) return "students";
     if (/tagihan|tunggakan|jatuh tempo/.test(label)) return "bills";
     if (/keringanan/.test(label)) return "concessions";
     if (/laporan/.test(label)) return "reports";
@@ -369,7 +379,7 @@
     });
   }
 
-    function escapeHtml(str) {
+  function escapeHtml(str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
@@ -446,13 +456,51 @@
         tr.addEventListener("click", (e) => {
           if (e.target.closest("button, a, input, select, textarea, label")) return;
           if (isPaymentEntryTable(tr.closest("table"))) return;
+          const studentDetailBtn = tr.querySelector("[data-db-detail]");
+          if (studentDetailBtn) {
+            studentDetailBtn.click();
+            return;
+          }
           showRowDetail(tr);
         });
       });
     });
   }
 
+  function normalizeGeneralTerms() {
+    if (document.title && /santri/i.test(document.title)) {
+      document.title = document.title
+        .replace(/Sistem Pembayaran Santri/gi, "Sistem Pembayaran Digital")
+        .replace(/Santri/g, "Anggota")
+        .replace(/santri/g, "anggota");
+    }
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT)$/i.test(parent.tagName)) continue;
+      const val = node.nodeValue;
+      if (!val || !/santri/i.test(val)) continue;
+      node.nodeValue = val
+        .replace(/Sistem Pembayaran Santri/gi, "Sistem Pembayaran Digital")
+        .replace(/Santri/g, "Anggota")
+        .replace(/santri/g, "anggota");
+    }
+
+    document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach((el) => {
+      const ph = el.getAttribute("placeholder");
+      if (ph && /santri/i.test(ph)) {
+        el.setAttribute(
+          "placeholder",
+          ph.replace(/Santri/g, "Anggota").replace(/santri/g, "anggota")
+        );
+      }
+    });
+  }
+
   function enhance() {
+    normalizeGeneralTerms();
     ensureStatIcons();
     animateCounters();
     renderDailyChart();
@@ -463,33 +511,6 @@
   const observer = new MutationObserver(() => {
     clearTimeout(window.__spsDashTimer);
     window.__spsDashTimer = setTimeout(enhance, 120);
-  });
-
-  document.addEventListener("DOMContentLoaded", () => {
-    observer.observe(document.body, { childList: true, subtree: true });
-    setTimeout(enhance, 300);
-  });
-})();
-
-  function bindActivityRows() {
-    document.querySelectorAll(".panel table tbody tr").forEach((tr) => {
-      if (tr.dataset.spsRowBound === "1") return;
-      if (tr.querySelectorAll("td").length < 5) return;
-      tr.dataset.spsRowBound = "1";
-      tr.addEventListener("click", () => showRowDetail(tr));
-    });
-  }
-    function enhance() {
-    animateCounters();
-    renderDailyChart();
-    bindCardClicks();
-    bindActivityRows();
-  }
-  const observer = new MutationObserver(() => {
-    if (document.querySelector(".dsh-stats")) {
-      clearTimeout(window.__spsDashTimer);
-      window.__spsDashTimer = setTimeout(enhance, 120);
-    }
   });
 
   document.addEventListener("DOMContentLoaded", () => {
