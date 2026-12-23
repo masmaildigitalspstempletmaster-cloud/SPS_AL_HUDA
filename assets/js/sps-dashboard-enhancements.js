@@ -213,15 +213,38 @@
       });
     };
 
-    const start = performance.now();
-    const animDuration = 1100;
-    function step(now) {
-      const p = Math.min(1, (now - start) / animDuration);
-      const eased = 1 - Math.pow(1 - p, 3);
-      draw(eased);
-      if (p < 1) requestAnimationFrame(step);
+       const animDuration = 1100;
+    const startChartAnimation = () => {
+      if (panel.dataset.spsChartAnimated === "1") return;
+      panel.dataset.spsChartAnimated = "1";
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - start) / animDuration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        draw(eased);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    };
+
+    draw(0);
+
+    if (typeof IntersectionObserver === "undefined") {
+      startChartAnimation();
+      return;
     }
-    requestAnimationFrame(step);
+
+    const chartObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          observer.unobserve(entry.target);
+          startChartAnimation();
+        });
+      },
+      { threshold: 0.15 }
+    );
+    chartObserver.observe(panel);
   }
         function navigateTo(target) {
     const navById = {
