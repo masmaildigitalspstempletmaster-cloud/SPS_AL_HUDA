@@ -41,118 +41,108 @@ body {
   box-shadow: var(--sps-shadow);
 }
 
-/* Kartu Statistik: 1-4 gradasi warna, 5-7 putih rapi & seragam */
-.dsh-stats .dsh-stat,
-.dsh-stats .stat-card {
-  border-radius: 18px !important;
-  box-shadow: 0 12px 26px rgba(30, 27, 75, 0.08);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-.dsh-stats .dsh-stat:hover,
-.dsh-stats .stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 34px rgba(30, 27, 75, 0.14);
-}
-
-/* Hanya kartu 1-4 yang pakai gradasi & teks putih */
-.dsh-stats .dsh-stat:nth-child(-n+4),
-.dsh-stats .stat-card:nth-child(-n+4) {
-  border: 0 !important;
-  color: #ffffff !important;
-  box-shadow: 0 14px 28px rgba(30, 27, 75, 0.14);
-}
-.dsh-stats .dsh-stat:nth-child(1),
-.dsh-stats .stat-card:nth-child(1) {
-  background: linear-gradient(135deg, #10b981, #059669) !important;
-}
-.dsh-stats .dsh-stat:nth-child(2),
-.dsh-stats .stat-card:nth-child(2) {
-  background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
-}
-.dsh-stats .dsh-stat:nth-child(3),
-.dsh-stats .stat-card:nth-child(3) {
-  background: linear-gradient(135deg, #7c3aed, #5b21b6) !important;
-}
-.dsh-stats .dsh-stat:nth-child(4),
-.dsh-stats .stat-card:nth-child(4) {
-  background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
-}
-.dsh-stats .dsh-stat:nth-child(-n+4) .stat-label,
-.dsh-stats .dsh-stat:nth-child(-n+4) .stat-value,
-.dsh-stats .dsh-stat:nth-child(-n+4) .stat-foot,
-.dsh-stats .dsh-stat:nth-child(-n+4) .muted {
-  color: rgba(255, 255, 255, 0.96) !important;
-}
-.dsh-stats .dsh-stat:nth-child(-n+4) .stat-icon {
-  background: rgba(255, 255, 255, 0.2) !important;
-  color: #ffffff !important;
-  border-radius: 12px !important;
-}
-
-/* Semua 7 Kartu Statistik: gradasi warna modern & seragam */
+/* Kartu Statistik: Clean Modern White Dashboard */
 .dsh-stats {
   display: grid !important;
-  grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 16px !important;
 }
 
 .dsh-stats .dsh-stat,
 .dsh-stats .stat-card {
-  grid-column: span 3;
-  border: 0 !important;
+  grid-column: span 1 !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(38, 27, 92, 0.08) !important;
   border-radius: 18px !important;
-  color: #ffffff !important;
-  box-shadow: 0 14px 28px rgba(30, 27, 75, 0.14);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  color: #0f172a !important;
+  box-shadow: 0 10px 26px rgba(30, 27, 75, 0.06) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
-/* Desktop: baris 1 = 4 kartu (span 3), baris 2 = 3 kartu (span 4) */
-.dsh-stats .dsh-stat:nth-child(n+5),
-.dsh-stats .stat-card:nth-child(n+5) {
-  grid-column: span 4 !important;
-  width: auto !important;
-  justify-self: stretch !important;
+.dsh-stats .dsh-stat:hover,
+.dsh-stats .stat-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(79, 70, 229, 0.22) !important;
+  box-shadow: 0 16px 32px rgba(30, 27, 75, 0.1) !important;
 }
 
-.dsh-stats .dsh-stat:nth-child(1),
-.dsh-stats .stat-card:nth-child(1) {
-  background: linear-gradient(135deg, #10b981, #059669) !important;
-}
-.dsh-stats .dsh-stat:nth-child(2),
-.dsh-stats .stat-card:nth-child(2) {
-  background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
-}
-.dsh-stats .dsh-stat:nth-child(3),
-.dsh-stats .stat-card:nth-child(3) {
-  background: linear-gradient(135deg, #7c3aed, #5b21b6) !important;
-}
-.dsh-stats .dsh-stat:nth-child(4),
-.dsh-stats .stat-card:nth-child(4) {
-  background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
-}
-.dsh-stats .dsh-stat:nth-child(5),
-.dsh-stats .stat-card:nth-child(5) {
-  background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
-}
-.dsh-stats .dsh-stat:nth-child(6),
-.dsh-stats .stat-card:nth-child(6) {
-  background: linear-gradient(135deg, #ec4899, #be185d) !important;
-}
+/* Kartu ke-7 (Tagihan mendatang) melebar penuh di bawah 6 kartu */
 .dsh-stats .dsh-stat:nth-child(7),
 .dsh-stats .stat-card:nth-child(7) {
-  background: linear-gradient(135deg, #14b8a6, #0f766e) !important;
+  grid-column: 1 / -1 !important;
+  background: linear-gradient(135deg, #ffffff 0%, #f4fbf7 100%) !important;
+  border-color: rgba(16, 185, 129, 0.18) !important;
 }
 
+/* Teks gelap & nominal menonjol */
 .dsh-stats .dsh-stat .stat-label,
-.dsh-stats .dsh-stat .stat-value,
-.dsh-stats .dsh-stat .stat-foot,
-.dsh-stats .dsh-stat .muted {
-  color: rgba(255, 255, 255, 0.96) !important;
+.dsh-stats .stat-card .stat-label {
+  color: #475569 !important;
+  font-weight: 600;
 }
-.dsh-stats .dsh-stat .stat-icon {
-  background: rgba(255, 255, 255, 0.22) !important;
-  color: #ffffff !important;
+
+.dsh-stats .dsh-stat .stat-value,
+.dsh-stats .stat-card .stat-value {
+  color: #10243a !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+}
+
+.dsh-stats .dsh-stat .stat-foot,
+.dsh-stats .dsh-stat .muted,
+.dsh-stats .stat-card .stat-foot,
+.dsh-stats .stat-card .muted {
+  color: #64748b !important;
+}
+
+/* Ikon berwarna dengan latar pastel */
+.dsh-stats .dsh-stat .stat-icon,
+.dsh-stats .stat-card .stat-icon {
   border-radius: 12px !important;
+  background: #f5f3ff !important;
+  color: #5b21b6 !important;
+}
+
+.dsh-stats .dsh-stat:nth-child(1) .stat-icon,
+.dsh-stats .stat-card:nth-child(1) .stat-icon {
+  background: #ecfdf5 !important;
+  color: #059669 !important;
+}
+
+.dsh-stats .dsh-stat:nth-child(2) .stat-icon,
+.dsh-stats .stat-card:nth-child(2) .stat-icon {
+  background: #eff6ff !important;
+  color: #2563eb !important;
+}
+
+.dsh-stats .dsh-stat:nth-child(3) .stat-icon,
+.dsh-stats .stat-card:nth-child(3) .stat-icon {
+  background: #f5f3ff !important;
+  color: #6d28d9 !important;
+}
+
+.dsh-stats .dsh-stat:nth-child(4) .stat-icon,
+.dsh-stats .stat-card:nth-child(4) .stat-icon {
+  background: #fffbeb !important;
+  color: #d97706 !important;
+}
+
+.dsh-stats .dsh-stat:nth-child(5) .stat-icon,
+.dsh-stats .stat-card:nth-child(5) .stat-icon {
+  background: #ecfeff !important;
+  color: #0891b2 !important;
+}
+
+.dsh-stats .dsh-stat:nth-child(6) .stat-icon,
+.dsh-stats .stat-card:nth-child(6) .stat-icon {
+  background: #fff1f2 !important;
+  color: #e11d48 !important;
+}
+
+.dsh-stats .dsh-stat:nth-child(7) .stat-icon,
+.dsh-stats .stat-card:nth-child(7) .stat-icon {
+  background: #dcfce7 !important;
+  color: #16a34a !important;
 }
 
 /* Panel Grafik Harian Responsif */
