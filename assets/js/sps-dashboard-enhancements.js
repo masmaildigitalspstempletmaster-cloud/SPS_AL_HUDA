@@ -36,8 +36,12 @@
     requestAnimationFrame(tick);
   }
 
-  function animateCounters() {
-    const els = Array.from(document.querySelectorAll(".dsh-stats .stat-value"));
+    function animateCounters() {
+    const els = Array.from(
+      document.querySelectorAll(
+        ".dsh-stats .stat-value, .stats-grid .stat-card .stat-value, .pay-stats article strong, .pay-stats article .stat-value, .fin-stats article strong, .fin-stats article .stat-value, .rpt-stats article strong, .rpt-stats article .stat-value"
+      )
+    );
     if (!els.length) return;
 
     if (typeof IntersectionObserver === "undefined") {
@@ -76,6 +80,44 @@
       el.textContent = /rp/i.test(raw) ? idr(0) : "0";
       io.observe(el);
     });
+  }
+
+  function pickAutoIcon(label) {
+    const t = String(label || "").toLowerCase();
+    if (/santri|siswa|murid|aktif/.test(t)) {
+      return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+    }
+    if (/pengeluaran|keluar|beban|biaya/.test(t)) {
+      return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>';
+    }
+    if (/pemasukan|masuk|saldo|kas|pendapatan/.test(t)) {
+      return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
+    }
+    if (/tagihan|tunggakan|jatuh tempo|hutang/.test(t)) {
+      return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>';
+    }
+    if (/keringanan|diskon|potongan|beasiswa/.test(t)) {
+      return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>';
+    }
+    if (/pembayaran|bayar|transaksi|nominal|total/.test(t)) {
+      return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>';
+  }
+
+  function ensureStatIcons() {
+    document
+      .querySelectorAll(".stats-grid .stat-card, .pay-stats article, .fin-stats article, .rpt-stats article")
+      .forEach((card) => {
+        if (card.querySelector(".stat-icon, .sps-auto-icon")) return;
+        const labelEl = card.querySelector(".stat-label, small, span, h4, p");
+        const label = labelEl ? labelEl.textContent : card.textContent;
+        const icon = document.createElement("span");
+        icon.className = "sps-auto-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.innerHTML = pickAutoIcon(label);
+        card.prepend(icon);
+      });
   }
 
   function extractDailyData() {
@@ -327,16 +369,30 @@
     });
   }
 
+    function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   function showRowDetail(tr) {
-    const tds = tr.querySelectorAll("td");
-    if (tds.length < 5) return;
-    const fields = [
-      ["Tanggal / Kode", tds[0].innerText.trim().replace(/\n+/g, " · ")],
-      ["Keterangan", tds[1].innerText.trim().replace(/\n+/g, " · ")],
-      ["Jenis", tds[2].innerText.trim()],
-      ["Petugas", tds[3].innerText.trim()],
-      ["Nominal", tds[4].innerText.trim()],
-    ];
+    const tds = Array.from(tr.querySelectorAll("td"));
+    if (!tds.length) return;
+    const table = tr.closest("table");
+    const ths = table ? Array.from(table.querySelectorAll("thead th")) : [];
+
+    const fields = [];
+    tds.forEach((td, idx) => {
+      const headerText = ths[idx] ? ths[idx].innerText.trim() : `Kolom ${idx + 1}`;
+      const cellText = td.innerText.trim().replace(/\n+/g, " · ");
+      if (!cellText && td.querySelector("button, a, input, select, textarea")) return;
+      if (/^aksi$/i.test(headerText) && td.querySelector("button, a")) return;
+      fields.push([headerText || `Kolom ${idx + 1}`, cellText]);
+    });
+
+    if (!fields.length) return;
 
     const backdrop = document.createElement("div");
     backdrop.className = "sps-modal-backdrop";
@@ -347,7 +403,7 @@
     const listHtml = fields
       .map(
         ([k, v]) =>
-          `<div class="sps-detail-item"><span>${k}</span><b>${v || "—"}</b></div>`
+          `<div class="sps-detail-item"><span>${escapeHtml(k)}</span><b>${escapeHtml(v || "—")}</b></div>`
       )
       .join("");
 
@@ -357,7 +413,7 @@
     modal.setAttribute("aria-modal", "true");
     modal.innerHTML = `
       <div class="sps-modal-icon info">i</div>
-      <h3 class="sps-modal-title">Detail Aktivitas</h3>
+      <h3 class="sps-modal-title">Detail Data</h3>
       <div class="sps-detail-list">${listHtml}</div>
       <div class="sps-modal-actions">
         <button type="button" class="sps-modal-btn ok" data-sps-close>Tutup</button>
@@ -367,6 +423,53 @@
     backdrop.appendChild(modal);
     document.body.appendChild(backdrop);
   }
+
+  function isPaymentEntryTable(table) {
+    if (!table) return false;
+    if (document.querySelector("#paymentEntryNavigation.active")) return true;
+    if (table.closest("#payForm")) return true;
+    if (table.querySelector("[data-pay-amount]")) return true;
+    return false;
+  }
+
+  function bindActivityRows() {
+    document.querySelectorAll("#pageContent table").forEach((table) => {
+      if (isPaymentEntryTable(table)) {
+        table.classList.add("sps-no-row-enhance");
+        return;
+      }
+      table.classList.remove("sps-no-row-enhance");
+      table.querySelectorAll("tbody tr").forEach((tr) => {
+        if (tr.dataset.spsRowBound === "1") return;
+        if (!tr.querySelectorAll("td").length) return;
+        tr.dataset.spsRowBound = "1";
+        tr.addEventListener("click", (e) => {
+          if (e.target.closest("button, a, input, select, textarea, label")) return;
+          if (isPaymentEntryTable(tr.closest("table"))) return;
+          showRowDetail(tr);
+        });
+      });
+    });
+  }
+
+  function enhance() {
+    ensureStatIcons();
+    animateCounters();
+    renderDailyChart();
+    bindCardClicks();
+    bindActivityRows();
+  }
+
+  const observer = new MutationObserver(() => {
+    clearTimeout(window.__spsDashTimer);
+    window.__spsDashTimer = setTimeout(enhance, 120);
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    observer.observe(document.body, { childList: true, subtree: true });
+    setTimeout(enhance, 300);
+  });
+})();
 
   function bindActivityRows() {
     document.querySelectorAll(".panel table tbody tr").forEach((tr) => {
