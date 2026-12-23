@@ -15,31 +15,66 @@
     return Number.isFinite(val) ? val : null;
   }
 
+    function runCounterAnimation(el, raw, target, isCurrency) {
+    if (el.dataset.spsCounted === "1") return;
+    el.dataset.spsCounted = "1";
+    const duration = 900;
+    const start = performance.now();
+
+    function tick(now) {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const current = Math.round(target * eased);
+      el.textContent = isCurrency ? idr(current) : current.toLocaleString("id-ID");
+      if (p < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        el.textContent = raw;
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
   function animateCounters() {
-    document.querySelectorAll(".dsh-stats .stat-value").forEach((el) => {
-      if (el.dataset.spsCounted === "1") return;
+    const els = Array.from(document.querySelectorAll(".dsh-stats .stat-value"));
+    if (!els.length) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      els.forEach((el) => {
+        if (el.dataset.spsCounted === "1") return;
+        const raw = el.textContent.trim();
+        const target = parseNumber(raw);
+        if (target === null) return;
+        runCounterAnimation(el, raw, target, /rp/i.test(raw));
+      });
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          observer.unobserve(el);
+          const raw = el.dataset.spsRaw ?? el.textContent.trim();
+          const target = parseNumber(raw);
+          if (target === null) return;
+          runCounterAnimation(el, raw, target, /rp/i.test(raw));
+        });
+      },
+      { threshold: 0.15 }
+    );
+
+    els.forEach((el) => {
+      if (el.dataset.spsCounted === "1" || el.dataset.spsObserved === "1") return;
       const raw = el.textContent.trim();
       const target = parseNumber(raw);
       if (target === null) return;
-
-      const isCurrency = /rp/i.test(raw);
-      el.dataset.spsCounted = "1";
-      const duration = 900;
-      const start = performance.now();
-
-      function tick(now) {
-        const p = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - p, 3);
-        const current = Math.round(target * eased);
-        el.textContent = isCurrency ? idr(current) : current.toLocaleString("id-ID");
-        if (p < 1) {
-          requestAnimationFrame(tick);
-        } else {
-          el.textContent = raw;
-        }
-      }
-
-      requestAnimationFrame(tick);
+      el.dataset.spsObserved = "1";
+      el.dataset.spsRaw = raw;
+      el.textContent = /rp/i.test(raw) ? idr(0) : "0";
+      io.observe(el);
     });
   }
 
